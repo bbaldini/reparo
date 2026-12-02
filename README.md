@@ -6,7 +6,12 @@ night-by-night upgrade campaign that fixes it, and the warranty figures
 (quality, cost, delivery) that show whether the service is working.
 
 > Portfolio project. The installed base, its history and every figure are
-> **simulated** (three fictional lines, 260 field units, nine months). Prices,
+> **simulated** (260 field units, nine months), placed on three real Swiss
+> lines (Gotthard mountain line, Luzern – Stans, freight sidings at Root and
+> Rotkreuz) so they can be shown on the real network map of
+> [Protego](https://github.com/bbaldini/protego). Nothing here describes the
+> real equipment, its suppliers or its operators; not affiliated with SBB or
+> Zentralbahn. Prices,
 > failure rates and measurement limits are illustrative. The point is the
 > method: how a maintenance support engineer works from evidence.
 
@@ -14,8 +19,8 @@ night-by-night upgrade campaign that fixes it, and the warranty figures
 
 ## The case in the data
 
-From late August, object controllers on a metro line and on two regional
-stations drop all their points for about 95 seconds and then recover by
+From late August, object controllers on the Luzern – Stans urban line and on two stations
+of the Gotthard mountain line drop all their points for about 95 seconds and then recover by
 themselves. Each event stops the trains. The tickets say "self-recovered, no
 fault found". The events look random by date, site and hour.
 

@@ -59,8 +59,8 @@ def _pick(rng: random.Random, weights: dict) -> str:
 def _upgrade_nights(units: list[Unit]) -> dict[str, float]:
     """Night (03:00 UTC) on which each site got OC firmware 2.7.2."""
     nights = {}
-    metro = [s for s, _, _ in contract("C2")["sites"]]
-    for i, s in enumerate(metro):
+    urban = [s for s, _, _ in contract("C2")["sites"]]
+    for i, s in enumerate(urban):
         nights[s] = ts(UPGRADE_272["C2"] + "T00:00:00") + i * DAY
     for s in ("RN01", "RN02"):
         nights[s] = ts(UPGRADE_272[s] + "T00:00:00")

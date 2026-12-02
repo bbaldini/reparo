@@ -36,9 +36,9 @@ Returned units tested: 35, no fault found: 3.
 
 | Contract | Warranty spend | Provision (pro rata) | Spend / provision | Chargeable to customer | Out of warranty (maintenance fee) | Warranty ends |
 |---|---:|---:|---:|---:|---:|---|
-| C1 Regional line North | € 19,031 | € 27,115 | 0.70 | € 7,104 | € 0 | 2027-03-15 |
-| C2 Metro Line 2 | € 18,725 | € 24,102 | 0.78 | € 3,101 | € 0 | 2027-10-01 |
-| C3 Freight terminal East | € 1,417 | € 6,026 | 0.24 | € 0 | € 1,297 | 2026-06-01 |
+| C1 Gotthard mountain line | € 19,031 | € 27,115 | 0.70 | € 7,104 | € 0 | 2027-03-15 |
+| C2 Luzern – Stans urban line | € 18,725 | € 24,102 | 0.78 | € 3,101 | € 0 | 2027-10-01 |
+| C3 Freight sidings Root – Rotkreuz | € 1,417 | € 6,026 | 0.24 | € 0 | € 1,297 | 2026-06-01 |
 
 Committed, not yet spent: PR-001 retrofit campaign, € 8,382 (48 units, 10 nights). Charged to the C2/C1 warranty provisions.
 

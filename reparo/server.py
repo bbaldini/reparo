@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from . import desk, diagnose, guide, maintplan, upgrade, warranty
 from .catalogue import DAY, types
-from .fleet import CONTRACTS, iso
+from .fleet import CONTRACTS, SITE_LL, iso
 from .sim import simulate
 
 UI = Path(__file__).resolve().parent.parent / "dashboard" / "index.html"
@@ -80,7 +80,8 @@ def create_app(seed: int = 7) -> FastAPI:
                 status = "alarm" if sev == "S1" else "degraded" if sev == "S2" else "minor" if mine \
                     else "watch" if r else "ok"
                 us = [u for u in ds.units if u.site == code]
-                st.append(dict(code=code, name=name, km=km, status=status, open=[k["id"] for k in mine],
+                lat, lon = SITE_LL.get(code, (None, None))
+                st.append(dict(code=code, name=name, km=km, lat=lat, lon=lon, status=status, open=[k["id"] for k in mine],
                                severity=sev, risk_days=min(r) if r else None, units=len(us),
                                oc_sw=sorted({u.sw for u in us if u.kind == "OC"}),
                                tickets_90d=sum(1 for k in ds.tickets if k["site"] == code and k["opened"] > ds.now - 90 * DAY)))

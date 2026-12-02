@@ -9,7 +9,7 @@
   --bg:#070b11;--bg2:#0b1119;--panel:#0f161f;--panel2:#141d29;--line:#1e2a3a;--line2:#2a3a4f;
   --ink:#e8eef6;--muted:#8d9db2;--dim:#5a6a80;
   --green:#34d399;--amber:#fbbf24;--red:#ff4d5e;--cyan:#38bdf8;--violet:#a78bfa;
-  --regional:#38bdf8;--metro:#a78bfa;--freight:#94a3b8;
+  --regional:#38bdf8;--urban:#a78bfa;--freight:#94a3b8;
   --r:14px;
   --sans:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono","Cascadia Mono","Cascadia Code",ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -161,7 +161,7 @@ svg text{font-family:var(--sans)}
     <div class="foot">
       <div class="duty"><span class="dot"></span> H24 desk on duty</div>
       <div class="clock" id="clock"></div>
-      <div class="dim" style="font-size:11px;margin-top:6px">Simulated installed base · fictional lines</div>
+      <div class="dim" style="font-size:11px;margin-top:6px">Simulated installed base on real Swiss lines</div>
     </div>
   </aside>
   <main id="view"></main>
@@ -182,7 +182,7 @@ let NOW=0,SUM=null;
 const SEVC={S1:'var(--red)',S2:'var(--amber)',S3:'var(--dim)',S4:'var(--dim)'};
 const STC={alarm:'var(--red)',degraded:'var(--amber)',watch:'var(--violet)',minor:'var(--cyan)',ok:'var(--green)'};
 const STL={alarm:'S1 incident open',degraded:'S2 incident open',minor:'minor ticket open',watch:'PR-001 watch',ok:'normal'};
-const LC={regional:'var(--regional)',metro:'var(--metro)',freight:'var(--freight)'};
+const LC={regional:'var(--regional)',urban:'var(--urban)',freight:'var(--freight)'};
 
 const I={
  room:'<path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -285,7 +285,7 @@ async campaign(){
    <div class="card c4 fade"><h3>Before the possession</h3><ul class="check">${c.pre_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
    <div class="card c4 fade"><h3>After each unit</h3><ul class="check">${c.post_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
    <div class="card c4 fade"><h3>Roll back when</h3><ul class="check">${c.rollback.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-     <div style="margin-top:16px;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:12px 14px;font-size:13px" class="muted"><b style="color:var(--ink)">Why not 2.8.0?</b> 12 units are hardware rev A, and the metro interlockings run 4.2.3, below the 4.3.0 it needs.</div></div>
+     <div style="margin-top:16px;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:12px 14px;font-size:13px" class="muted"><b style="color:var(--ink)">Why not 2.8.0?</b> 12 units are hardware rev A, and the urban-line interlockings run 4.2.3, below the 4.3.0 it needs.</div></div>
   </div>`;
   drawGantt(c);
 },

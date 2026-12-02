@@ -25,7 +25,7 @@ def test_schedule_respects_possession_window():
     for n in p["nights"]:
         for s in n["sites"]:
             assert s["used_h"] <= s["length_h"]
-    assert len(p["nights"]) == 3          # 3 units per 3-hour metro window
+    assert len(p["nights"]) == 3          # 3 units per 3-hour urban-line window
 
 
 def test_unit_with_reset_before_slot_is_flagged():

@@ -37,7 +37,7 @@ of the burnt input stage, track-works permit for that night, ...).
 |---|---|---|---|---|
 | 1 | Track circuits fail 3.0× the prediction (CI 1.9–4.6); 7 of 16 at RN03 and RN04 | Field feedback FF-002 with repair findings; check whether the ballast-resistance assumption of the regional line holds ([05](05-field-feedback.md)) | Technical support | 2026-12-18 |
 | 2 | 24 V supplies fail 2.7× the prediction (CI 1.5–4.3) | Field feedback FF-003: ask the repair centre for component-level findings (electrolytic capacitors suspected) and correlate with cabinet temperature | Technical support + product engineering | 2026-12-18 |
-| 3 | S1 restoration 94.2 %, below 95 %; half of the breaches > 80 km from the base | Move one TC and one OC spare to RN06 (Campodolce); re-measure in Q1 | Service manager | 2027-01-15 |
+| 3 | S1 restoration 94.2 %, below 95 %; half of the breaches > 80 km from the base | Move one TC and one OC spare to RN06 (Faido); re-measure in Q1 | Service manager | 2027-01-15 |
 | 4 | S2 response 88 % within 1 h (2 of 17 late) | Review T-0081 and T-0139: check how S2 alarms reach the on-call engineer at night | Technical support | 2026-12-10 |
 | 5 | PR-001 retrofit committed (€ 8.4 k) | Charge to C1/C2 provisions as design defect; report it to the product line as cost of non-quality | WP owner | 2026-12-31 |
 | 6 | € 10.2 k of excluded-cause costs | Invoice with evidence pack | WP owner + contract manager | 2026-12-20 |

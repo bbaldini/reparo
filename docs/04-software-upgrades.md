@@ -20,7 +20,7 @@ unit: 12 for hardware revision A, 36 for interlocking software 4.2.3 < 4.3.0.
 ## 2 · Plan the nights
 
 Field work on signalling happens in **possessions**: hours without traffic,
-granted by the infrastructure manager, typically 3 hours on a metro and 3.5 on
+granted by the infrastructure manager, typically 3 hours on the urban line and 3.5 on
 a regional line. The planner:
 
 - fills each possession with `setup 0.5 h + n × 0.58 h + close 0.25 h`
