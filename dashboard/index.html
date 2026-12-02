@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presidio Assistance Console</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#ffffff;--ink:#1b1f24;--muted:#5d6672;--line:#dde1e6;
+  --ok:#2e7d4f;--warn:#b7791f;--bad:#b91c1c;--accent:#1d4ed8;--soft:#e8eefc;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#9aa4b1;--line:#2a313a;
+  --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--accent:#60a5fa;--soft:#1c2738;}}
+:root[data-theme="dark"]{
+  --bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#9aa4b1;--line:#2a313a;
+  --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--accent:#60a5fa;--soft:#1c2738;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 20px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header .sub{color:var(--muted);font-size:13px}
+header .spacer{flex:1}
+nav{display:flex;gap:2px;width:100%;overflow-x:auto;margin-top:8px}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted);background:none;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 10px}
+.wide{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;grid-column:1/-1}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .n{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+td.mono,td.num{white-space:nowrap}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.S1,.bad{color:var(--bad)}.S2,.warn{color:var(--warn)}.S3,.S4{color:var(--muted)}.ok{color:var(--ok)}
+.scroll{overflow-x:auto}
+button.b{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.b.primary{color:#0f1216}}
+:root[data-theme="dark"] button.b.primary{color:#0f1216}
+ul.find{margin:0;padding-left:18px}ul.find li{margin:4px 0}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
+.step .q{font-weight:600}
+.step.done{opacity:.7}
+.callout{background:var(--soft);border-radius:8px;padding:10px 12px;margin:8px 0}
+svg text{fill:var(--muted);font-size:11px}
+.hidden{display:none}
+select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Presidio</h1><span class="sub">Signalling maintenance &middot; H24 technical assistance</span>
+  <span class="spacer"></span><span class="sub" id="now"></span>
+  <nav id="tabs"></nav>
+</header>
+<main id="view"></main>
+<script>
+const $=s=>document.querySelector(s);
+const api=p=>fetch(p).then(r=>r.json());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>t==null?'—':new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
+const day=t=>t==null?'—':new Date(t*1000).toISOString().slice(0,10);
+const pct=v=>v==null?'—':(100*v).toFixed(1)+' %';
+const eur=v=>'€ '+Math.round(v).toLocaleString('en-US');
+let NOW=0;
+const TABS=[['desk','Desk'],['diag','Diagnostics'],['guides','Guides'],['campaign','Upgrade campaign'],['qcd','Warranty QCD'],['fleet','Fleet & plan']];
+function tabs(cur){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(k){location.hash=k;tabs(k);VIEWS[k]()}
+function left(h){if(h==null)return'';const neg=h<0;h=Math.abs(h);const s=h>=1?h.toFixed(1)+' h':Math.round(h*60)+' min';return neg?`<span class="bad">overdue ${s}</span>`:s}
+
+const VIEWS={
+async desk(){
+  const [s,q,t]=await Promise.all([api('/api/summary'),api('/api/queue'),api('/api/tickets?limit=40')]);
+  $('#view').innerHTML=`
+  <div class="tiles">
+    <div class="tile"><div class="n">${q.length}</div><div class="l">open tickets</div></div>
+    <div class="tile"><div class="n ${s.at_risk_30d?'warn':''}">${s.at_risk_30d}</div><div class="l">units at risk of PR-001 reset, next 30 days</div></div>
+    ${s.kpis.filter(k=>k.area=='D').slice(0,2).map(k=>`<div class="tile"><div class="n ${k.ok?'':'warn'}">${pct(k.value)}</div><div class="l">${esc(k.kpi)} (target ${pct(k.target)})</div></div>`).join('')}
+    <div class="tile"><div class="n">${s.units}</div><div class="l">field units on ${s.sites} sites</div></div>
+  </div>
+  <section class="panel wide"><h2>Open queue — most urgent first</h2><div class="scroll"><table>
+   <tr><th>Ticket</th><th>Sev</th><th>Site / unit</th><th>Symptom</th><th>Opened</th><th class="num">Response</th><th class="num">Restore left</th><th></th></tr>
+   ${q.map(k=>`<tr><td class="mono">${k.id}</td><td><span class="pill ${k.severity}">${k.severity}</span></td>
+    <td class="mono">${esc(k.ci||k.site)}</td><td>${esc(k.symptom)}${k.notes.length?`<div class="small ok">guide: ${esc(k.notes.at(-1).action)}</div>`:''}</td>
+    <td class="mono">${fmt(k.opened)}</td><td class="num">${k.responded?'<span class="ok">done</span>':left(k.response_left_min/60)}</td>
+    <td class="num">${left(k.restore_left_h)}</td>
+    <td>${k.kind&&GUIDE_FOR[k.kind]?`<button class="b" onclick="startGuide('${GUIDE_FOR[k.kind]}','${k.id}')">Troubleshoot</button>`:''}</td></tr>`).join('')||'<tr><td colspan=8 class="muted">queue empty</td></tr>'}
+  </table></div></section>
+  <section class="panel wide"><h2>Recent tickets</h2><div class="scroll"><table>
+   <tr><th>Ticket</th><th>Sev</th><th>Unit</th><th>Symptom</th><th>Opened</th><th>Cause</th><th>Warranty</th><th class="num">Cost</th></tr>
+   ${t.map(k=>`<tr><td class="mono">${k.id}</td><td><span class="pill ${k.severity}">${k.severity}</span></td><td class="mono">${esc(k.ci||k.site)}</td>
+    <td class="small">${esc(k.symptom)}${k.pr?` <b>${k.pr}</b>`:''}</td><td class="mono">${fmt(k.opened)}</td>
+    <td class="small">${esc((k.cause||'').replaceAll('_',' '))}</td><td class="small">${k.bucket?esc(k.bucket+' · '+k.why):''}</td><td class="num">${k.cost!=null?eur(k.cost):''}</td></tr>`).join('')}
+  </table></div></section>`;
+},
+async diag(){
+  const d=await api('/api/diagnostics');
+  const hist=d.timeline, x0=Math.floor(Date.UTC(2026,6,1)/864e5), x1=Math.floor(NOW/86400), W=1100,H=170;
+  const maxc=Math.max(...hist.map(h=>h[1]),1);
+  const bars=hist.map(([dd,c])=>{const x=20+(dd-x0)/(Math.max(x1-x0,1))*(W-40);const h=c/maxc*(H-34);return `<rect x="${x-2}" y="${H-18-h}" width="4" height="${h}" fill="var(--bad)"><title>${day(dd*86400)}: ${c}</title></rect>`}).join('');
+  $('#view').innerHTML=`
+  <section class="panel wide"><h2>Unknown behaviour: object controller watchdog resets (${d.n} events)</h2>
+   <ul class="find">${d.findings.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Resets per day">${bars}
+    <line x1="20" x2="${W-20}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>
+    <text x="20" y="${H-4}">${day(x0*86400)}</text><text x="${W-20}" y="${H-4}" text-anchor="end">${day(x1*86400)}</text>
+    <text x="20" y="12">resets per day since the 2.7.2 roll-out (July) — two waves, 49.7 days apart</text></svg>
+  </section>
+  <section class="panel"><h2>Next predicted resets (30 days)</h2><div class="scroll"><table>
+   <tr><th>Unit</th><th>Last power-up</th><th>Predicted reset</th><th class="num">Days</th></tr>
+   ${d.at_risk.map(r=>`<tr><td class="mono">${r.ci}</td><td class="small">${fmt(r.last_boot)}<br><span class="muted">${esc(r.boot_reason)}</span></td><td class="mono">${fmt(r.predicted)}</td><td class="num">${r.days_left.toFixed(1)}</td></tr>`).join('')}
+  </table></div></section>
+  <section class="panel"><h2>Repeat failures (same unit, &lt; 60 days)</h2><table>
+   <tr><th>Unit</th><th>Tickets</th><th class="num">Gap</th><th>Causes</th></tr>
+   ${d.repeat.map(r=>`<tr><td class="mono">${r.ci}</td><td class="mono">${r.first} → ${r.second}</td><td class="num">${r.gap_days.toFixed(0)} d</td><td class="small">${r.causes.join(' → ').replaceAll('_',' ')}</td></tr>`).join('')}
+   </table><p class="small muted">A repeat on the same position after a swap points to a site cause (bonding, supply, wiring) or a wrong first diagnosis: the next visit measures before replacing.</p></section>`;
+},
+async guides(){
+  const gs=await api('/api/guides');
+  $('#view').innerHTML=`<section class="panel"><h2>Troubleshooting guides</h2><table>${gs.map(g=>`<tr><td><a href="#" onclick="startGuide('${g.id}');return false">${esc(g.title)}</a></td><td class="mono">${g.applies_to}</td><td><span class="pill ${g.severity}">${g.severity}</span></td></tr>`).join('')}</table>
+  <p class="small muted">The desk walks the field technician through the tree on the phone. Each answer is a measurement or an observation, never a guess; the path is saved on the ticket.</p></section>
+  <section class="panel" id="walk"><h2>Guide</h2><p class="muted">Choose a guide, or press “Troubleshoot” on a ticket in the queue.</p></section>`;
+},
+async campaign(){
+  const c=await api('/api/campaign');
+  $('#view').innerHTML=`
+  <div class="tiles">
+   <div class="tile"><div class="n">${c.scope}</div><div class="l">units ${c.from_sw.join(', ')} → ${c.target}</div></div>
+   <div class="tile"><div class="n">${c.nights.length}</div><div class="l">nights, ${day(c.first)} → ${day(c.last)}</div></div>
+   <div class="tile"><div class="n ${c.restart_needed.length?'warn':''}">${c.restart_needed.length}</div><div class="l">units needing a planned restart before their slot</div></div>
+   <div class="tile"><div class="n">${eur(c.cost_eur)}</div><div class="l">${Math.round(c.crew_hours)} crew-hours + travel</div></div>
+  </div>
+  <section class="panel wide"><h2>Night plan (possession windows)</h2><div class="scroll"><table>
+   <tr><th>Night of</th><th>Crew 1</th><th>Crew 2</th></tr>
+   ${c.nights.map(n=>`<tr><td class="mono">${day(n.night)}</td>${n.sites.map(s=>`<td class="small"><b>${s.site}</b> · ${s.units} unit${s.units==1?"":"s"} · ${s.possession} · ${s.used_h.toFixed(1)} of ${s.length_h.toFixed(1)} h</td>`).join('')}${n.sites.length<2?'<td></td>':''}</tr>`).join('')}
+  </table></div></section>
+  <section class="panel"><h2>Units to restart before their slot</h2>${c.restart_needed.length?`<table><tr><th>Unit</th><th>Predicted reset</th><th>Upgrade slot</th></tr>${c.restart_needed.map(s=>`<tr><td class="mono">${s.ci}</td><td class="mono bad">${fmt(s.predicted_reset)}</td><td class="mono">${fmt(s.slot)}</td></tr>`).join('')}</table><p class="small muted">A controlled restart in an earlier possession resets the counter and moves the next reset 49.7 days later.</p>`:'<p class="muted">none</p>'}
+   ${c.blocked.length?`<h2 style="margin-top:14px">Blocked</h2><ul class="find">${c.blocked.map(b=>`<li class="small">${b.ci}: ${esc(b.reason)}</li>`).join('')}</ul>`:''}</section>
+  <section class="panel"><h2>Procedure</h2>
+   <b class="small">Before</b><ul class="find small">${c.pre_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <b class="small">After each unit</b><ul class="find small">${c.post_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <b class="small">Roll back when</b><ul class="find small">${c.rollback.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+},
+async qcd(){
+  const q=await api('/api/warranty');
+  const maxp=Math.max(...q.pareto.map(p=>p[1]),1);
+  $('#view').innerHTML=`
+  <section class="panel wide"><h2>QCD scorecard — ${day(q.window_start)} → ${day(q.now)}</h2><table>
+   <tr><th></th><th>KPI</th><th class="num">Value</th><th class="num">Target</th><th></th></tr>
+   ${q.kpis.map(k=>`<tr><td><b>${k.area}</b></td><td>${esc(k.kpi)}</td><td class="num">${k.unit=='%'?pct(k.value):k.unit=='EUR'?eur(k.value):k.unit=='days'?k.value.toFixed(1)+' d':k.unit=='ratio'?k.value.toFixed(2):k.value}</td>
+    <td class="num">${k.target==null?'—':k.unit=='%'?pct(k.target):k.target}</td><td>${k.target==null?'':k.ok?'<span class="ok">on target</span>':'<span class="bad">off target</span>'}</td></tr>`).join('')}
+  </table></section>
+  <section class="panel"><h2>Quality — field vs predicted failure rate (90 % CI)</h2><table>
+   <tr><th>Type</th><th class="num">Failures</th><th class="num">Expected</th><th class="num">Ratio</th><th class="num">CI</th><th></th></tr>
+   ${Object.entries(q.quality).map(([k,v])=>`<tr><td class="mono">${k}</td><td class="num">${v.n}</td><td class="num">${v.expected.toFixed(1)}</td><td class="num">${v.ratio.toFixed(2)}</td><td class="num">${v.lo.toFixed(2)}–${v.hi.toFixed(2)}</td><td class="${v.flag=='worse'?'bad':v.flag=='better'?'ok':'muted'}">${v.flag}</td></tr>`).join('')}
+  </table><p class="small muted">“Worse” only when the whole interval is above 1: with a handful of failures a ratio of 1.8 can still be chance.</p></section>
+  <section class="panel"><h2>Cost — warranty spend by contract</h2><table>
+   <tr><th>Contract</th><th class="num">Spend</th><th class="num">Provision (pro rata)</th><th class="num">Chargeable</th><th>Warranty ends</th></tr>
+   ${Object.entries(q.spend).map(([k,v])=>`<tr><td>${esc(v.name)}</td><td class="num">${eur(v.warranty_eur)}</td><td class="num">${eur(v.provision_eur)}</td><td class="num">${eur(v.chargeable_eur)}</td><td class="mono">${day(v.warranty_end)}</td></tr>`).join('')}
+  </table>
+  <h2 style="margin-top:14px">Pareto of warranty cost</h2>
+  ${q.pareto.slice(0,8).map(([k,v])=>`<div class="small" style="display:grid;grid-template-columns:200px 1fr 70px;gap:8px;align-items:center;margin:3px 0"><span>${esc(k)}</span><span style="height:8px;background:var(--accent);border-radius:4px;width:${v/maxp*100}%"></span><span class="num" style="text-align:right">${eur(v)}</span></div>`).join('')}
+  </section>
+  <section class="panel wide"><h2>Delivery — SLA by severity</h2><table>
+   <tr><th>Severity</th><th class="num">Tickets</th><th class="num">Response met</th><th class="num">Median response</th><th class="num">Restore met</th><th>Breaches</th></tr>
+   ${Object.entries(q.sla).map(([k,v])=>`<tr><td><span class="pill ${k}">${k}</span></td><td class="num">${v.n}</td><td class="num">${pct(v.response)}</td><td class="num">${v.response_median_min==null?'—':v.response_median_min.toFixed(0)+' min'}</td><td class="num">${pct(v.restore)}</td><td class="mono small">${v.breaches.join(' ')}</td></tr>`).join('')}
+  </table><p class="small muted">RMA turnaround median ${q.rma_tat_median?.toFixed(1)} days, ${q.rma_open} returns still at the repair centre.</p></section>`;
+},
+async fleet(){
+  const [f,p,o,o0]=await Promise.all([api('/api/fleet'),api('/api/plan'),api('/api/offer'),api('/api/offer?field=false')]);
+  $('#view').innerHTML=`
+  <section class="panel wide"><h2>Installed base — configuration</h2><div class="scroll"><table>
+   <tr><th>Site</th><th>Contract</th><th class="num">Units</th><th>Mix</th><th>IXL sw</th><th>OC firmware</th><th>OC hw</th></tr>
+   ${f.sites.map(s=>`<tr><td><b>${s.code}</b> ${esc(s.name)}</td><td class="mono">${s.contract}</td><td class="num">${s.units}</td><td class="small mono">${Object.entries(s.kinds).map(([k,v])=>k+'×'+v).join(' ')}</td><td class="mono">${s.ixl_sw}</td>
+    <td class="mono">${Object.entries(s.oc_sw).map(([k,v])=>`<span class="${k=='2.7.2'?'bad':''}">${k}×${v}</span>`).join(' ')}</td><td class="mono">${Object.entries(s.oc_hw).map(([k,v])=>k+'×'+v).join(' ')}</td></tr>`).join('')}
+  </table></div></section>
+  <section class="panel"><h2>Preventive plan — hours per year</h2><table>
+   <tr><th>Contract</th><th class="num">L1 field</th><th class="num">L2 specialist</th><th class="num">Desk (remote)</th></tr>
+   ${Object.entries(p.by_contract).map(([c,v])=>`<tr><td class="mono">${c}</td><td class="num">${(v.L1||0).toFixed(0)}</td><td class="num">${(v.L2||0).toFixed(0)}</td><td class="num">${(v.desk||0).toFixed(0)}</td></tr>`).join('')}
+  </table></section>
+  <section class="panel"><h2>Tender support — 12-site line, yearly service cost</h2><table>
+   <tr><th>Line</th><th class="num">Catalogue rates</th><th class="num">Field-observed rates</th></tr>
+   ${o.lines.map((l,i)=>`<tr><td class="small">${esc(l[0])}</td><td class="num">${eur(o0.lines[i][1])}</td><td class="num">${eur(l[1])}</td></tr>`).join('')}
+   <tr><td><b>Per year</b></td><td class="num"><b>${eur(o0.year_eur)}</b></td><td class="num"><b>${eur(o.year_eur)}</b></td></tr>
+  </table><p class="small muted">Pricing a tender with catalogue MTBF would under-cover the corrective share; the field-observed rates come from the QCD tab.</p></section>`;
+}};
+
+const GUIDE_FOR={OC:'point-out-of-control',TC:'track-circuit-false-occupancy',PSU:'psu-alarm',NET:'network-ring-open'};
+let G=null;
+async function startGuide(id,ticket){
+  if(location.hash!='#guides'){location.hash='guides';tabs('guides');await VIEWS.guides()}
+  const g=await api('/api/guides/'+id);G={g,ticket,path:[],cur:g.start};drawGuide();
+}
+function answer(a){const n=G.g.nodes[G.cur];G.path.push([G.cur,a]);G.cur=n[a];drawGuide()}
+function back(){if(!G.path.length)return;G.cur=G.path.pop()[0];drawGuide()}
+async function save(){const n=G.g.nodes[G.cur];
+  await fetch(`/api/tickets/${G.ticket}/notes`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guide:G.g.id,path:G.path,outcome:n.outcome,action:n.action})});
+  $('#saved').textContent='Saved on '+G.ticket;}
+function drawGuide(){
+  const g=G.g,n=g.nodes[G.cur];
+  const hist=G.path.map(([id,a])=>`<div class="step done"><div class="q">${esc(g.nodes[id].ask)}</div><div class="small">→ ${a}</div></div>`).join('');
+  const cur=n.ask?`<div class="step"><div class="q">${esc(n.ask)}</div>${n.how?`<div class="small muted">${esc(n.how)}</div>`:''}${n.tool?`<div class="small">Instrument: <b>${esc(n.tool)}</b></div>`:''}
+     <div style="margin-top:8px;display:flex;gap:8px"><button class="b primary" onclick="answer('yes')">Yes</button><button class="b" onclick="answer('no')">No</button><button class="b" onclick="back()">Back</button></div></div>`
+   :`<div class="step"><div class="q">Action — ${esc(n.outcome)}</div><div>${esc(n.action)}</div>
+     <div style="margin-top:8px;display:flex;gap:8px;align-items:center">${G.ticket?`<button class="b primary" onclick="save()">Save on ${G.ticket}</button>`:''}<button class="b" onclick="back()">Back</button><span id="saved" class="small ok"></span></div></div>`;
+  $('#walk').innerHTML=`<h2>${esc(g.title)}${G.ticket?' · '+G.ticket:''}</h2><div class="callout small"><b>Safety.</b> ${esc(g.safety)}</div>${hist}${cur}`;
+}
+api('/api/summary').then(s=>{NOW=s.now;$('#now').textContent='simulated now: '+s.now_iso+' UTC';
+  const start=(location.hash||'#desk').slice(1);go(VIEWS[start]?start:'desk');});
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+id: psu-alarm
+title: 24 V supply alarm (one of the redundant supplies failed)
+applies_to: PSU
+severity: S2
+safety: Work on the 110 VAC side only with the cabinet isolator open and locked, by staff authorised for low voltage.
+start: q_input
+nodes:
+  q_input:
+    ask: Is 110 VAC present at the input of the alarmed supply?
+    how: Field, multimeter AC range, upstream of the supply's input fuse.
+    tool: multimeter
+    yes: q_output
+    no: a_mains
+  q_output:
+    ask: Is the output between 23.5 V and 25.0 V with ripple below 120 mV peak-to-peak?
+    how: Field, multimeter for DC level, oscilloscope AC-coupled 20 MHz bandwidth limit for ripple.
+    tool: oscilloscope
+    yes: q_alarm_contact
+    no: a_swap_psu
+  q_alarm_contact:
+    ask: Is the alarm contact still open with a good output (false alarm)?
+    yes: a_swap_psu_nff
+    no: a_close
+  a_mains:
+    action: Restore the input (fuse, breaker, upstream feeder). If the fuse blew, look for a reason before replacing it; record overvoltage events.
+    outcome: field
+  a_swap_psu:
+    action: Replace the supply at the next possession (system is running on the redundant one). Record output and ripple after replacement.
+    outcome: field
+  a_swap_psu_nff:
+    action: "Output good but alarm active: replace at the next planned visit; send to lab with 'alarm contact' as symptom."
+    outcome: field
+  a_close:
+    action: Alarm cleared, values in range. Close as transient; trend the alarm count for this supply.
+    outcome: remote

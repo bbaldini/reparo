@@ -1,0 +1,100 @@
+# Equipment catalogue of the installed base.
+# Reliability figures, prices and measurement limits are ILLUSTRATIVE: they are
+# realistic in order of magnitude, not taken from any real product datasheet.
+
+types:
+  IXL:
+    name: Interlocking processing rack (2oo3)
+    mtbf_h: 40000         # any module of the rack; one channel lost = degraded (2oo2)
+    spare_cost: 6500       # processing module
+    repair_cost: 1400
+    swap_h: 1.5
+    nff_share: 0.10
+    severity: {S1: 0.05, S2: 0.85, S3: 0.10}
+    preventive:
+      - {task: Remote event-log download and review, every_months: 3, hours: 0.25, skill: desk, remote: true}
+      - {task: Channel-redundancy switchover test, every_months: 12, hours: 1.0, skill: L2}
+      - {task: Fan tray replacement, every_months: 36, hours: 1.0, skill: L1}
+  OC:
+    name: Object controller (points / signals)
+    mtbf_h: 80000
+    spare_cost: 3200
+    repair_cost: 650
+    swap_h: 0.8
+    nff_share: 0.18
+    severity: {S1: 0.80, S2: 0.15, S3: 0.05}
+    preventive:
+      - {task: Visual inspection, connector and earth check, every_months: 12, hours: 0.4, skill: L1}
+      - {task: Firmware and configuration checksum audit, every_months: 6, hours: 0.1, skill: desk, remote: true}
+  AC:
+    name: Axle counter evaluator
+    mtbf_h: 70000
+    spare_cost: 2400
+    repair_cost: 520
+    swap_h: 1.0
+    nff_share: 0.12
+    severity: {S1: 0.85, S2: 0.10, S3: 0.05}
+    preventive:
+      - {task: Detection head adjustment and test-wheel check, every_months: 6, hours: 0.8, skill: L1}
+  TC:
+    name: Audio-frequency track circuit (Tx/Rx pair)
+    mtbf_h: 50000
+    spare_cost: 1500
+    repair_cost: 380
+    swap_h: 1.2
+    nff_share: 0.20
+    severity: {S1: 0.90, S2: 0.05, S3: 0.05}
+    preventive:
+      - {task: Rx level measurement and tuning, every_months: 6, hours: 0.6, skill: L1}
+      - {task: Rail bond and insulated joint inspection, every_months: 12, hours: 0.5, skill: L1}
+  PSU:
+    name: 110 VAC / 24 VDC power supply (redundant pair)
+    mtbf_h: 50000
+    spare_cost: 900
+    repair_cost: 0           # not repairable, scrapped
+    swap_h: 0.5
+    nff_share: 0.05
+    severity: {S1: 0.02, S2: 0.88, S3: 0.10}
+    preventive:
+      - {task: Output voltage and ripple check (oscilloscope), every_months: 6, hours: 0.3, skill: L1}
+      - {task: Electrolytic capacitor ageing replacement, every_months: 84, hours: 0.5, skill: L1}
+  NET:
+    name: Managed Ethernet switch (redundant ring)
+    mtbf_h: 120000
+    spare_cost: 1700
+    repair_cost: 0
+    swap_h: 0.7
+    nff_share: 0.08
+    severity: {S1: 0.02, S2: 0.78, S3: 0.20}
+    preventive:
+      - {task: Ring failover test and port statistics review, every_months: 12, hours: 0.5, skill: L2}
+
+# Root causes assigned after investigation, with the share of corrective
+# events (excluding firmware-induced resets) and whether warranty covers them.
+causes:
+  component:        {share: 0.46, warranty: covered}
+  manufacturing:    {share: 0.08, warranty: covered}
+  installation:     {share: 0.07, warranty: covered_if_installed_by_supplier}
+  overvoltage:      {share: 0.09, warranty: excluded}      # lightning, traction return faults
+  track_works:      {share: 0.06, warranty: excluded}      # damage by third-party works
+  vandalism:        {share: 0.03, warranty: excluded}
+  no_fault_found:   {share: 0.21, warranty: covered}       # the unit is tested in the lab and passes
+
+firmware:
+  OC:
+    - {version: 2.6.4, hw: [A],    ixl_min: 4.1.0, status: obsolete}
+    - {version: 2.7.0, hw: [A, B], ixl_min: 4.2.1, status: released}
+    - {version: 2.7.2, hw: [A, B], ixl_min: 4.2.1, status: withdrawn, note: "PR-001: watchdog reset at 49.7 days uptime"}
+    - {version: 2.7.3, hw: [A, B], ixl_min: 4.2.1, status: released, note: "fixes PR-001"}
+    - {version: 2.8.0, hw: [B],    ixl_min: 4.3.0, status: released}
+  IXL:
+    - {version: 4.1.0, hw: [B], status: obsolete}
+    - {version: 4.2.1, hw: [B, C], status: released}
+    - {version: 4.2.3, hw: [B, C], status: released}
+    - {version: 4.3.0, hw: [C], status: released}
+
+costs:
+  technician_eur_h: 68
+  travel_eur_km: 0.45
+  logistics_eur: 60          # per RMA, both ways
+  desk_eur_h: 74

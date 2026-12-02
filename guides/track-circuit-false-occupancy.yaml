@@ -1,0 +1,53 @@
+id: track-circuit-false-occupancy
+title: Track circuit shows occupied with no train (false occupancy)
+applies_to: TC
+severity: S1
+safety: >
+  A section shown occupied is safe-side: never ask for it to be forced clear. The section is
+  released only by the operator's procedure after the cause is found and the track verified clear.
+start: q_train
+nodes:
+  q_train:
+    ask: Has the signaller confirmed the section is physically clear (no vehicle, no trolley, no work train)?
+    yes: q_tx
+    no: a_wait
+  q_tx:
+    ask: Is the transmitter output present at the Tx terminals (≥ 2.0 V rms at the carrier frequency)?
+    how: Field, oscilloscope or true-RMS multimeter with frequency function.
+    tool: oscilloscope
+    yes: q_rx
+    no: a_swap_tx
+  q_rx:
+    ask: Is the receiver input level with the track clear above the pick-up threshold (≥ 450 mV rms)?
+    how: Field, oscilloscope at the Rx terminals. Check also that the carrier frequency is correct and the modulation code is present.
+    tool: oscilloscope
+    yes: a_swap_rx
+    no: q_rail
+  q_rail:
+    ask: Are rail bonds, insulated joints and tuning units intact, and is the ballast dry (no flooding, no conductive debris)?
+    how: Field, under possession. Visual inspection along the section; check bond resistance with the bond tester.
+    tool: bond tester
+    yes: q_shunt
+    no: a_track
+  q_shunt:
+    ask: Does the level recover after removing the cause found during inspection (e.g. metal debris, broken bond replaced)?
+    yes: a_retune
+    no: a_escalate
+  a_wait:
+    action: Not a fault yet. Wait for the operator's confirmation; keep the ticket open in "waiting for customer".
+    outcome: remote
+  a_swap_tx:
+    action: Replace the transmitter. Measure and record Tx output and Rx level after replacement.
+    outcome: field
+  a_swap_rx:
+    action: "Signal present but receiver does not pick up: replace the receiver; record levels; RMA the removed unit."
+    outcome: field
+  a_track:
+    action: Repair bonds / joints (track team) or report the drainage issue. Record as external cause if third-party works are involved.
+    outcome: field
+  a_retune:
+    action: Re-tune the receiver to the commissioning level, record before/after values; schedule a re-check at the next preventive visit.
+    outcome: field
+  a_escalate:
+    action: "Low level with intact track and correct transmitter: escalate to application engineering (section length / ballast resistance assumptions) with the level log."
+    outcome: escalate

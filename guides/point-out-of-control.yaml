@@ -1,0 +1,80 @@
+id: point-out-of-control
+title: Point out of control (no detection at the signaller's workstation)
+applies_to: OC
+severity: S1
+safety: >
+  The desk never authorises work on the track. Any field action requires the
+  possession or the line-blockage granted by the signaller, and points are hand-cranked
+  only under the operator's degraded-mode rules.
+start: q_wdg
+nodes:
+  q_wdg:
+    ask: Does the OC event log show WDG_RESET or BOOT in the 5 minutes before the alarm?
+    how: Desk, remote. Query the OC log for the alarm time ± 5 min.
+    yes: q_recovered
+    no: q_all_objects
+  q_recovered:
+    ask: Did control come back by itself within 2 minutes?
+    yes: a_pr001
+    no: q_all_objects
+  q_all_objects:
+    ask: Are ALL the objects of this OC out of control (not only one point)?
+    how: Signaller's workstation or IXL diagnostics.
+    yes: q_link
+    no: q_motor_supply
+  q_link:
+    ask: Is the OC ↔ IXL link up (both ring ports green in the network diagnostics)?
+    how: Desk, remote. Switch port status and IXL link counters.
+    yes: q_supply
+    no: a_network
+  q_supply:
+    ask: Is the OC 24 VDC supply between 22.8 V and 26.4 V at terminals X1:1(+) / X1:2(−)?
+    how: Field, multimeter DC range. Measure under load, OC powered.
+    tool: multimeter
+    yes: a_swap_oc
+    no: a_psu
+  q_motor_supply:
+    ask: Is the point motor supply present at the OC output (X4) during a throw command?
+    how: Field, multimeter or clamp meter while the signaller commands the point.
+    tool: clamp meter
+    yes: q_detection
+    no: a_swap_oc_output
+  q_detection:
+    ask: Does the point reach end position mechanically (gauge check, no obstruction)?
+    how: Field, under possession. Inspect for ballast, ice, debris between switch rail and stock rail.
+    yes: q_detection_circuit
+    no: a_obstruction
+  q_detection_circuit:
+    ask: Is the detection contact voltage at the OC input (X5) within the configured window in end position?
+    how: Field, multimeter. Compare with the value in the site wiring diagram.
+    tool: multimeter
+    yes: a_escalate
+    no: a_detector
+  a_pr001:
+    action: >
+      Known issue PR-001 (watchdog reset at 49.7 days of uptime on firmware 2.7.2). Link the ticket to PR-001,
+      check that the unit is in the upgrade campaign, and verify its next predicted reset date.
+    outcome: remote
+  a_network:
+    action: Follow the guide "Network ring open". If the ring is closed but this OC is isolated, dispatch with spare switch and patch cable.
+    outcome: field
+  a_psu:
+    action: Follow the guide "24 V supply alarm". Do not swap the OC before the supply is restored.
+    outcome: field
+  a_swap_oc:
+    action: Replace the object controller with a spare pre-loaded with the site firmware; record the parameter checksum; open an RMA for the removed unit.
+    outcome: field
+  a_swap_oc_output:
+    action: Check the fuse of the point output; if intact, replace the OC (output stage). RMA with "no motor output" as symptom.
+    outcome: field
+  a_obstruction:
+    action: Remove the obstruction under possession, throw the point both ways, record throw time. No equipment replaced; cause = external.
+    outcome: field
+  a_detector:
+    action: Adjust or replace the detector rod / contact assembly per the point machine manual. Record measurements before and after.
+    outcome: field
+  a_escalate:
+    action: >
+      All measurements are within limits and the fault persists: escalate to product engineering (L3) with the
+      event log, the measurements taken and the photos of the installation. Do not swap parts at random.
+    outcome: escalate

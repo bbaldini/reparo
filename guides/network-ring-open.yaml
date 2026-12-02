@@ -1,0 +1,34 @@
+id: network-ring-open
+title: Network ring open (a switch or a link not responding)
+applies_to: NET
+severity: S2
+safety: No track access needed for equipment-room work; follow the site access rules of the operator.
+start: q_mgmt
+nodes:
+  q_mgmt:
+    ask: Does the switch answer on its management address (ping / SNMP) from the desk?
+    how: Desk, remote, through the maintenance network.
+    yes: q_port
+    no: q_power
+  q_port:
+    ask: Is one ring port down with errors (CRC, link flaps) in the port statistics?
+    yes: a_cable
+    no: a_config
+  q_power:
+    ask: Are the switch power LEDs on and is 24 VDC present at its terminals?
+    how: Field or customer L1 staff on site, with the desk on the phone.
+    tool: multimeter
+    yes: a_swap_switch
+    no: a_psu
+  a_cable:
+    action: Replace the patch cable / SFP of the failing port; confirm that the ring closes and that the counters stop increasing.
+    outcome: field
+  a_config:
+    action: Compare the running configuration with the baseline in configuration management; restore the approved one. Report any unauthorised change as a security event.
+    outcome: remote
+  a_swap_switch:
+    action: Replace the switch with a spare pre-loaded with the site configuration; verify ring failover.
+    outcome: field
+  a_psu:
+    action: Follow the guide "24 V supply alarm".
+    outcome: field
