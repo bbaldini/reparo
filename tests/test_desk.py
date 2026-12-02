@@ -1,5 +1,5 @@
-from presidio import desk
-from presidio.catalogue import HOUR
+from reparo import desk
+from reparo.catalogue import HOUR
 
 
 def tk(sev, opened=0.0, responded=None, restored=None):

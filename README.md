@@ -1,4 +1,4 @@
-# Presidio
+# Reparo
 
 **Technical assistance for signalling systems in service**: the H24 desk,
 the analysis that turns "random" field failures into a root cause, the
@@ -19,7 +19,7 @@ stations drop all their points for about 95 seconds and then recover by
 themselves. Each event stops the trains. The tickets say "self-recovered, no
 fault found". The events look random by date, site and hour.
 
-`presidio/diagnose.py` measures, for each restart, the time since that unit's
+`reparo/diagnose.py` measures, for each restart, the time since that unit's
 previous power-up. It is always **49.710 days = 2³² ms**: a 32-bit millisecond
 counter wrapping, introduced by firmware 2.7.2. From there:
 
@@ -53,7 +53,7 @@ end of the regional line.
 
 ```bash
 pip install -r requirements.txt
-python -m presidio.server          # console on http://127.0.0.1:8830
+python -m reparo.server          # console on http://127.0.0.1:8830
 ```
 
 The simulation is seeded: every run shows the same history, "now" is
@@ -86,7 +86,7 @@ ends in an action, no loops, no unreachable steps.
 ## Layout
 
 ```
-presidio/   fleet.py (installed base) · sim.py (logs, tickets, RMA) · desk.py (severity, SLA)
+reparo/   fleet.py (installed base) · sim.py (logs, tickets, RMA) · desk.py (severity, SLA)
             diagnose.py · guide.py · upgrade.py · warranty.py · maintplan.py · server.py
 data/       equipment catalogue: reliability, preventive tasks, causes, firmware matrix
 guides/     troubleshooting trees (YAML)

@@ -1,6 +1,6 @@
-from presidio import upgrade
-from presidio.catalogue import DAY
-from presidio.fleet import Unit, ts
+from reparo import upgrade
+from reparo.catalogue import DAY
+from reparo.fleet import Unit, ts
 
 
 def oc(ci, site="M201", hw="B", sw="2.7.2", contract="C2"):
@@ -37,8 +37,8 @@ def test_unit_with_reset_before_slot_is_flagged():
 
 
 def test_fleet_campaign_covers_all_affected_units(ds):
-    from presidio.server import campaign
-    from presidio import diagnose
+    from reparo.server import campaign
+    from reparo import diagnose
     c = campaign(ds, diagnose.analyse(ds.events))
     affected = {u.ci for u in ds.units if u.sw == "2.7.2"}
     assert {s["ci"] for s in c["slots"]} == affected and not c["blocked"]

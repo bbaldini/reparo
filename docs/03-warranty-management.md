@@ -7,7 +7,7 @@ and repair turnaround are met). Current figures: [QCD report](generated/qcd-repo
 
 ## Claim decision
 
-Every corrective ticket gets one of three buckets (`presidio/warranty.py: decide`):
+Every corrective ticket gets one of three buckets (`reparo/warranty.py: decide`):
 
 | Bucket | When |
 |---|---|

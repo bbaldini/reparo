@@ -32,8 +32,20 @@ def campaign(ds, diag) -> dict:
     return upgrade.plan(ds.units, "2.7.3", {"2.7.2"}, CAMPAIGN_START, pred)
 
 
+def weekly(ds, weeks: int = 26) -> list[dict]:
+    """Tickets opened per week (all, S1, of which PR-001) for the sparklines."""
+    out = []
+    start = ds.now - weeks * 7 * DAY
+    for i in range(weeks):
+        a, b = start + i * 7 * DAY, start + (i + 1) * 7 * DAY
+        ks = [k for k in ds.tickets if a <= k["opened"] < b]
+        out.append(dict(t=a, n=len(ks), s1=sum(1 for k in ks if k["severity"] == "S1"),
+                        pr=sum(1 for k in ks if k.get("pr"))))
+    return out
+
+
 def create_app(seed: int = 7) -> FastAPI:
-    app = FastAPI(title="Presidio — signalling maintenance technical assistance", version="1.0.0")
+    app = FastAPI(title="Reparo — signalling maintenance technical assistance", version="1.0.0")
     ds = simulate(seed)
     diag = diagnose.analyse(ds.events)
     notes: dict[str, list] = {}
@@ -51,7 +63,29 @@ def create_app(seed: int = 7) -> FastAPI:
                     open=len(desk.queue(ds.tickets, ds.now)), tickets=len(ds.tickets),
                     at_risk_30d=len(diagnose.at_risk(ds.events, diag["match"]["period_s"], "2.7.2", ds.now, 30))
                     if diag.get("match") else 0,
-                    kpis=q["kpis"])
+                    kpis=q["kpis"], weekly=weekly(ds))
+
+    @app.get("/api/map")
+    def network_map():
+        """Lines and stations with their live status, for the network schematic."""
+        q = desk.queue(ds.tickets, ds.now)
+        risk = diagnose.at_risk(ds.events, diag["match"]["period_s"], "2.7.2", ds.now, 60) if diag.get("match") else []
+        lines = []
+        for c in CONTRACTS:
+            st = []
+            for code, name, km in c["sites"]:
+                mine = [k for k in q if k["site"] == code]
+                r = [x["days_left"] for x in risk if x["site"] == code]
+                sev = min((k["severity"] for k in mine), default=None)
+                status = "alarm" if sev == "S1" else "degraded" if sev == "S2" else "minor" if mine \
+                    else "watch" if r else "ok"
+                us = [u for u in ds.units if u.site == code]
+                st.append(dict(code=code, name=name, km=km, status=status, open=[k["id"] for k in mine],
+                               severity=sev, risk_days=min(r) if r else None, units=len(us),
+                               oc_sw=sorted({u.sw for u in us if u.kind == "OC"}),
+                               tickets_90d=sum(1 for k in ds.tickets if k["site"] == code and k["opened"] > ds.now - 90 * DAY)))
+            lines.append(dict(id=c["id"], name=c["name"], kind=c["kind"], stations=st))
+        return lines
 
     @app.get("/api/queue")
     def queue():
@@ -82,6 +116,8 @@ def create_app(seed: int = 7) -> FastAPI:
         d["at_risk"] = diagnose.at_risk(ds.events, diag["match"]["period_s"], "2.7.2", ds.now, 30) \
             if diag.get("match") else []
         d["repeat"] = diagnose.repeat_failures(ds.tickets)
+        d["points"] = [dict(t=e["t"], ci=e["ci"], site=e["site"], uptime_days=e["uptime_s"] / DAY,
+                            hour=(e["t"] % DAY) / 3600, boot_reason=e["boot_reason"]) for e in diag.get("events", [])]
         d["timeline"] = sorted(Counter(int(e["t"] // DAY) for e in diag.get("events", [])).items())
         return d
 
@@ -135,4 +171,4 @@ app = create_app()
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("presidio.server:app", host="127.0.0.1", port=int(os.environ.get("PRESIDIO_PORT", PORT)))
+    uvicorn.run("reparo.server:app", host="127.0.0.1", port=int(os.environ.get("REPARO_PORT", PORT)))

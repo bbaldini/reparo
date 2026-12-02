@@ -1,6 +1,6 @@
-from presidio import diagnose
-from presidio.catalogue import DAY
-from presidio.sim import TICK_WRAP_S
+from reparo import diagnose
+from reparo.catalogue import DAY
+from reparo.sim import TICK_WRAP_S
 
 
 def test_finds_the_counter_wrap(ds):

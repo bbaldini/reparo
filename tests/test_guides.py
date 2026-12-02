@@ -1,6 +1,6 @@
 import pytest
 
-from presidio import guide
+from reparo import guide
 
 GUIDES = list(guide.load_all().values())
 

@@ -7,7 +7,7 @@ configuration database. Applied to the PR-001 campaign in
 ## 1 · Is the release applicable?
 
 The compatibility matrix lives in [`data/catalogue.yaml`](../data/catalogue.yaml)
-(`firmware:`) and is checked for every unit by `presidio/upgrade.py: compatible`:
+(`firmware:`) and is checked for every unit by `reparo/upgrade.py: compatible`:
 
 - the release is in state *released* (not withdrawn, not obsolete);
 - the unit's hardware revision is supported;

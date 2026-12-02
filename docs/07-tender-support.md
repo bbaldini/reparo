@@ -1,7 +1,7 @@
 # 07 · Maintenance strategy in tenders and offers
 
 Support to the bid team: what the maintenance service of a new line costs,
-and which assumptions decide it. Model in `presidio/maintplan.py: offer`,
+and which assumptions decide it. Model in `reparo/maintplan.py: offer`,
 example in [tender-costing.md](generated/tender-costing.md).
 
 ## Cost build-up

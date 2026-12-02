@@ -3,220 +3,495 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Presidio Assistance Console</title>
+<title>Reparo · Control Room</title>
 <style>
 :root{
-  --bg:#f4f5f7;--panel:#ffffff;--ink:#1b1f24;--muted:#5d6672;--line:#dde1e6;
-  --ok:#2e7d4f;--warn:#b7791f;--bad:#b91c1c;--accent:#1d4ed8;--soft:#e8eefc;
+  --bg:#070b11;--bg2:#0b1119;--panel:#0f161f;--panel2:#141d29;--line:#1e2a3a;--line2:#2a3a4f;
+  --ink:#e8eef6;--muted:#8d9db2;--dim:#5a6a80;
+  --green:#34d399;--amber:#fbbf24;--red:#ff4d5e;--cyan:#38bdf8;--violet:#a78bfa;
+  --regional:#38bdf8;--metro:#a78bfa;--freight:#94a3b8;
+  --r:14px;
+  --sans:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","Cascadia Code",ui-monospace,SFMono-Regular,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#9aa4b1;--line:#2a313a;
-  --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--accent:#60a5fa;--soft:#1c2738;}}
-:root[data-theme="dark"]{
-  --bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#9aa4b1;--line:#2a313a;
-  --ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--accent:#60a5fa;--soft:#1c2738;}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 20px 0;background:var(--panel);border-bottom:1px solid var(--line)}
-header h1{font-size:18px;margin:0}
-header .sub{color:var(--muted);font-size:13px}
-header .spacer{flex:1}
-nav{display:flex;gap:2px;width:100%;overflow-x:auto;margin-top:8px}
-nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted);background:none;font:inherit;cursor:pointer;white-space:nowrap}
-nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
-main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media (max-width:900px){main{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
-.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 10px}
-.wide{grid-column:1/-1}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;grid-column:1/-1}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile .n{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
-.tile .l{color:var(--muted);font-size:12px}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(56,189,248,.08),transparent 60%),
+                   radial-gradient(900px 500px at -10% 110%,rgba(167,139,250,.07),transparent 60%);
+  background-attachment:fixed}
+a{color:var(--cyan)}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}.side .foot{display:none}#nav{display:flex;overflow-x:auto}}
+
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:20px 14px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(15,22,31,.92),rgba(7,11,17,.92))}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 20px}
+.brand b{font-weight:800;letter-spacing:.2em;font-size:15px}
+.brand small{display:block;color:var(--dim);font-size:11px;font-weight:500}
+.nav{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:var(--muted);cursor:pointer;font-weight:500;white-space:nowrap;border:1px solid transparent;transition:.15s;margin-bottom:2px}
+.nav:hover{color:var(--ink);background:var(--panel)}
+.nav.on{color:var(--ink);background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(56,189,248,.02));border-color:rgba(56,189,248,.25)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .badge{margin-left:auto;font:600 10.5px var(--mono);padding:1px 7px;border-radius:99px;background:rgba(255,77,94,.15);color:var(--red)}
+.foot{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.duty{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px}
+.foot .clock{font:500 12px var(--mono);color:var(--muted);margin-top:6px}
+
+main{padding:28px 32px 60px;min-width:0}
+@media(max-width:700px){main{padding:18px 16px 40px}}
+.head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:28px;line-height:1.15;margin:4px 0 0;font-weight:700;letter-spacing:-.025em}
+.head p{margin:6px 0 0;color:var(--muted);max-width:760px}
+.head .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+@media(max-width:1200px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:1/-1}}
+@media(max-width:640px){.c3{grid-column:1/-1}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0;position:relative}
+.card h3{margin:0 0 14px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .sp{flex:1}
+.card h3 .chip{text-transform:none;letter-spacing:0}
+.card h3 .hint{letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim)}
+.kpi .v{font-size:36px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
+.kpi .l{color:var(--muted);font-size:13px;margin-top:2px}
+.kpi .t{font:500 12px var(--mono);margin-top:10px}
+.kpi svg.spark{position:absolute;right:16px;top:18px;width:110px;height:40px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.g{color:var(--green)}.a{color:var(--amber)}.r{color:var(--red)}.c{color:var(--cyan)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.02);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.sev{font:700 11px var(--mono);padding:2px 8px;border-radius:6px;letter-spacing:.04em;white-space:nowrap}
+.S1{color:var(--red);background:rgba(255,77,94,.12);border:1px solid rgba(255,77,94,.35)}
+.S2{color:var(--amber);background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.3)}
+.S3,.S4{color:var(--muted);background:rgba(141,157,178,.08);border:1px solid var(--line2)}
+.btn{font:600 13px var(--sans);color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:#fff}
+.btn.pri{background:linear-gradient(180deg,#38bdf8,#0ea5e9);color:#04121c;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.1);color:#04121c}
+.btn.ghost{background:none}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font:600 13px var(--sans);color:var(--muted);background:none;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 6px 20px -8px rgba(56,189,248,.5)}
+.seg button b{font-family:var(--mono);color:var(--cyan);margin-right:6px}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--muted);font-weight:600}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
-td.mono,td.num{white-space:nowrap}
-.muted{color:var(--muted)}.small{font-size:12.5px}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
-.S1,.bad{color:var(--bad)}.S2,.warn{color:var(--warn)}.S3,.S4{color:var(--muted)}.ok{color:var(--ok)}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
 .scroll{overflow-x:auto}
-button.b{font:inherit;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer}
-button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.b.primary{color:#0f1216}}
-:root[data-theme="dark"] button.b.primary{color:#0f1216}
-ul.find{margin:0;padding-left:18px}ul.find li{margin:4px 0}
-.step{border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
-.step .q{font-weight:600}
-.step.done{opacity:.7}
-.callout{background:var(--soft);border-radius:8px;padding:10px 12px;margin:8px 0}
-svg text{fill:var(--muted);font-size:11px}
-.hidden{display:none}
-select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+svg text{font-family:var(--sans)}
+.fade{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);animation:beat 2s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+#tip{position:fixed;pointer-events:none;z-index:50;background:rgba(15,22,31,.97);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-width:200px;max-width:320px;box-shadow:0 20px 50px -10px rgba(0,0,0,.7);opacity:0;transition:opacity .12s;font-size:13px}
+#tip.on{opacity:1}
+#tip .t{font-weight:700;margin-bottom:4px}
+
+.tk{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 14px 14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-bottom:10px;position:relative;overflow:hidden}
+.tk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sevc,var(--dim))}
+@media(max-width:640px){.tk{grid-template-columns:56px minmax(0,1fr)}.tk .btn{grid-column:1/-1}}
+.tk .sym{font-weight:600;margin:4px 0 2px}
+.tk .meta{color:var(--muted);font-size:12.5px}
+.ring text{font:700 11.5px var(--mono);fill:var(--ink)}
+.feed{position:relative;padding-left:18px;max-height:560px;overflow:auto}
+.feed:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+.fi{position:relative;padding:5px 0 11px}
+.fi:before{content:"";position:absolute;left:-17px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:2px solid var(--sevc,var(--dim))}
+.fi .top{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.fi .s{font-size:13px;margin-top:2px}
+
+.story{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+@media(max-width:1200px){.story{grid-template-columns:1fr}}
+.scatter circle{transition:transform 1.3s cubic-bezier(.7,0,.2,1),fill .8s}
+.axis text{fill:var(--dim);font-size:11px}
+.axis line{stroke:var(--line)}
+.narr h4{margin:6px 0 8px;font-size:22px;letter-spacing:-.015em}
+.narr p{color:var(--muted);margin:0 0 12px}
+.verdict{border-radius:12px;padding:14px 16px;margin-top:12px;border:1px solid rgba(167,139,250,.4);background:linear-gradient(180deg,rgba(167,139,250,.13),rgba(167,139,250,.02))}
+.verdict .big{font:700 34px var(--mono);color:var(--violet);letter-spacing:-.02em}
+.facts{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.facts li:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;margin-top:7px;background:var(--cyan)}
+.countdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2)}
+.cd .d{font:700 22px var(--mono);letter-spacing:-.02em}
+.cd .u{font:500 11.5px var(--mono);color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+
+.gl{display:grid;gap:10px}
+.gcard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;transition:.15s}
+.gcard:hover,.gcard.on{border-color:var(--cyan);background:rgba(56,189,248,.05)}
+.gcard .tt{font-weight:600;margin-top:8px}
+.step{border:1px solid var(--line2);border-radius:14px;padding:18px;background:var(--bg2)}
+.step .q{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:6px 0 8px}
+.step .how{color:var(--muted);font-size:13px}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.safety{display:flex;gap:10px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.06);border-radius:12px;padding:12px 14px;font-size:13px;color:#f5d68a;margin-bottom:14px}
+.tree .ed{stroke:var(--line2);fill:none;stroke-width:1.5;transition:.3s}
+.tree .ed.on{stroke:var(--cyan);stroke-width:2.5}
+.tree .nd{fill:var(--panel2);stroke:var(--line2);stroke-width:1.5;transition:.3s}
+.tree .nd.act{fill:#0e1a14;stroke:var(--green)}
+.tree .nd.esc{fill:#1f0e12;stroke:var(--red)}
+.tree .nd.on{stroke:var(--cyan);fill:rgba(56,189,248,.18)}
+.tree .nd.cur{stroke:#fff;stroke-width:2.5;fill:rgba(56,189,248,.45)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.check li{display:flex;gap:10px;font-size:13px;color:var(--muted)}
+.check li:before{content:"";flex:none;width:15px;height:15px;border-radius:5px;border:1.5px solid var(--line2);margin-top:2px}
+.site{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2)}
+.site .nm{font-weight:600}
+.mix{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mix span{font:500 11px var(--mono);color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Presidio</h1><span class="sub">Signalling maintenance &middot; H24 technical assistance</span>
-  <span class="spacer"></span><span class="sub" id="now"></span>
-  <nav id="tabs"></nav>
-</header>
-<main id="view"></main>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 2l11 4v9c0 7-4.7 12.3-11 15C9.7 27.3 5 22 5 15V6l11-4z" fill="url(#lg)" stroke="#38bdf8" stroke-opacity=".55"/><circle cx="16" cy="11.5" r="3" fill="#ff4d5e"/><circle cx="16" cy="19.5" r="3" fill="#34d399"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16324d"/><stop offset="1" stop-color="#0b1520"/></linearGradient></defs></svg>
+      <div><b>REPARO</b><small>Signalling technical assistance</small></div>
+    </div>
+    <div id="nav"></div>
+    <div class="foot">
+      <div class="duty"><span class="dot"></span> H24 desk on duty</div>
+      <div class="clock" id="clock"></div>
+      <div class="dim" style="font-size:11px;margin-top:6px">Simulated installed base · fictional lines</div>
+    </div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div id="tip"></div>
 <script>
 const $=s=>document.querySelector(s);
 const api=p=>fetch(p).then(r=>r.json());
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=t=>t==null?'—':new Date(t*1000).toISOString().slice(0,16).replace('T',' ');
-const day=t=>t==null?'—':new Date(t*1000).toISOString().slice(0,10);
-const pct=v=>v==null?'—':(100*v).toFixed(1)+' %';
-const eur=v=>'€ '+Math.round(v).toLocaleString('en-US');
-let NOW=0;
-const TABS=[['desk','Desk'],['diag','Diagnostics'],['guides','Guides'],['campaign','Upgrade campaign'],['qcd','Warranty QCD'],['fleet','Fleet & plan']];
-function tabs(cur){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
-function go(k){location.hash=k;tabs(k);VIEWS[k]()}
-function left(h){if(h==null)return'';const neg=h<0;h=Math.abs(h);const s=h>=1?h.toFixed(1)+' h':Math.round(h*60)+' min';return neg?`<span class="bad">overdue ${s}</span>`:s}
+const D=86400;
+const dt=t=>new Date(t*1000);
+const fmt=t=>t==null?'—':dt(t).toISOString().slice(0,16).replace('T',' ');
+const dshort=t=>dt(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
+const pct=v=>v==null?'—':(100*v).toFixed(1)+'%';
+const eur=v=>'€'+Math.round(v).toLocaleString('en-US');
+const ek=v=>'€'+(v/1000).toFixed(1)+'k';
+let NOW=0,SUM=null;
+const SEVC={S1:'var(--red)',S2:'var(--amber)',S3:'var(--dim)',S4:'var(--dim)'};
+const STC={alarm:'var(--red)',degraded:'var(--amber)',watch:'var(--violet)',minor:'var(--cyan)',ok:'var(--green)'};
+const STL={alarm:'S1 incident open',degraded:'S2 incident open',minor:'minor ticket open',watch:'PR-001 watch',ok:'normal'};
+const LC={regional:'var(--regional)',metro:'var(--metro)',freight:'var(--freight)'};
+
+const I={
+ room:'<path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ case:'<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ guides:'<circle cx="6" cy="6" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="12" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.5 6.5c5 0 4 5.5 7 5.5M8.5 17.5c5 0 4-5.5 7-5.5" stroke="currentColor" stroke-width="2" fill="none"/>',
+ campaign:'<path d="M12 17V5m0 0l-5 5m5-5l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ qcd:'<path d="M5 20V11m7 9V4m7 16v-7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+ fleet:'<rect x="3" y="4" width="18" height="6" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="3" y="14" width="18" height="6" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="17" r="1" fill="currentColor"/>',
+};
+const TABS=[['room','Control room'],['case','Investigation'],['guides','Troubleshooting'],['campaign','Upgrade campaign'],['qcd','Warranty QCD'],['fleet','Fleet & plan']];
+function nav(cur){$('#nav').innerHTML=TABS.map(([k,l])=>`<div class="nav ${k==cur?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${I[k]}</svg>${l}${k=='room'&&SUM?.open?`<span class="badge">${SUM.open}</span>`:''}${k=='case'?'<span class="badge" style="background:rgba(167,139,250,.15);color:var(--violet)">PR-001</span>':''}</div>`).join('')}
+function go(k){if(!VIEWS[k])k='room';history.replaceState(null,'','#'+k);nav(k);hideTip();$('#view').innerHTML='';VIEWS[k]();window.scrollTo(0,0)}
+function head(eb,title,sub,right=''){return `<div class="head fade"><div><div class="eyebrow">${eb}</div><h1>${title}</h1><p>${sub}</p></div><div class="right">${right}</div></div>`}
+
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.classList.add('on');const x=Math.min(e.clientX+16,innerWidth-tip.offsetWidth-10),y=Math.min(e.clientY+16,innerHeight-tip.offsetHeight-10);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.classList.remove('on')}
+
+let SPK=0;
+function spark(vals,color){const w=110,h=40,m=Math.max(...vals,1),id='sg'+(SPK++);const pts=vals.map((v,i)=>[i/(vals.length-1)*w,h-3-v/m*(h-8)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w},${h}L0,${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8"/></svg>`}
+function ring(frac,color,label,size=54){const r=size/2-5,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--line)" stroke-width="5" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`}
+function hleft(h){if(h==null)return'—';const a=Math.abs(h);return a>=48?(a/24).toFixed(1)+'d':a>=1?a.toFixed(1)+'h':Math.round(a*60)+'m'}
 
 const VIEWS={
-async desk(){
-  const [s,q,t]=await Promise.all([api('/api/summary'),api('/api/queue'),api('/api/tickets?limit=40')]);
-  $('#view').innerHTML=`
-  <div class="tiles">
-    <div class="tile"><div class="n">${q.length}</div><div class="l">open tickets</div></div>
-    <div class="tile"><div class="n ${s.at_risk_30d?'warn':''}">${s.at_risk_30d}</div><div class="l">units at risk of PR-001 reset, next 30 days</div></div>
-    ${s.kpis.filter(k=>k.area=='D').slice(0,2).map(k=>`<div class="tile"><div class="n ${k.ok?'':'warn'}">${pct(k.value)}</div><div class="l">${esc(k.kpi)} (target ${pct(k.target)})</div></div>`).join('')}
-    <div class="tile"><div class="n">${s.units}</div><div class="l">field units on ${s.sites} sites</div></div>
-  </div>
-  <section class="panel wide"><h2>Open queue — most urgent first</h2><div class="scroll"><table>
-   <tr><th>Ticket</th><th>Sev</th><th>Site / unit</th><th>Symptom</th><th>Opened</th><th class="num">Response</th><th class="num">Restore left</th><th></th></tr>
-   ${q.map(k=>`<tr><td class="mono">${k.id}</td><td><span class="pill ${k.severity}">${k.severity}</span></td>
-    <td class="mono">${esc(k.ci||k.site)}</td><td>${esc(k.symptom)}${k.notes.length?`<div class="small ok">guide: ${esc(k.notes.at(-1).action)}</div>`:''}</td>
-    <td class="mono">${fmt(k.opened)}</td><td class="num">${k.responded?'<span class="ok">done</span>':left(k.response_left_min/60)}</td>
-    <td class="num">${left(k.restore_left_h)}</td>
-    <td>${k.kind&&GUIDE_FOR[k.kind]?`<button class="b" onclick="startGuide('${GUIDE_FOR[k.kind]}','${k.id}')">Troubleshoot</button>`:''}</td></tr>`).join('')||'<tr><td colspan=8 class="muted">queue empty</td></tr>'}
-  </table></div></section>
-  <section class="panel wide"><h2>Recent tickets</h2><div class="scroll"><table>
-   <tr><th>Ticket</th><th>Sev</th><th>Unit</th><th>Symptom</th><th>Opened</th><th>Cause</th><th>Warranty</th><th class="num">Cost</th></tr>
-   ${t.map(k=>`<tr><td class="mono">${k.id}</td><td><span class="pill ${k.severity}">${k.severity}</span></td><td class="mono">${esc(k.ci||k.site)}</td>
-    <td class="small">${esc(k.symptom)}${k.pr?` <b>${k.pr}</b>`:''}</td><td class="mono">${fmt(k.opened)}</td>
-    <td class="small">${esc((k.cause||'').replaceAll('_',' '))}</td><td class="small">${k.bucket?esc(k.bucket+' · '+k.why):''}</td><td class="num">${k.cost!=null?eur(k.cost):''}</td></tr>`).join('')}
-  </table></div></section>`;
+/* ---------------- CONTROL ROOM ---------------- */
+async room(){
+  const [m,q,t]=await Promise.all([api('/api/map'),api('/api/queue'),api('/api/tickets?limit=16')]);
+  const k=Object.fromEntries(SUM.kpis.map(x=>[x.kpi,x]));
+  const s1=k['S1 restored within 4 h'], sp=k['Warranty spend / provision (pro rata)'];
+  const wk=SUM.weekly, sevs={};q.forEach(x=>sevs[x.severity]=(sevs[x.severity]||0)+1);
+  const s1open=q.filter(x=>x.severity=='S1').length;
+  $('#view').innerHTML=head('Live · '+SUM.now_iso+' UTC','Control room',
+     `${SUM.units} field units on ${SUM.sites} stations across three lines. ${s1open?`<span class="r">${s1open} service-affecting incident in progress.</span>`:'No service-affecting incident.'}`,
+     `<span class="chip"><i style="color:var(--green)"></i>${SUM.units-SUM.at_risk_30d} healthy</span><span class="chip" style="color:var(--violet)"><i></i>${SUM.at_risk_30d} on PR-001 watch</span>`)+`
+  <div class="grid">
+   <div class="card kpi c3 fade">${spark(wk.map(w=>w.n),'#38bdf8')}<div class="v">${q.length}</div><div class="l">open tickets</div>
+     <div class="t">${Object.entries(sevs).sort().map(([s,n])=>`<span class="sev ${s}">${s}·${n}</span>`).join(' ')}</div></div>
+   <div class="card kpi c3 fade" style="animation-delay:.05s">${spark(wk.map(w=>w.s1),'#ff4d5e')}<div class="v ${s1.ok?'g':'a'}">${(100*s1.value).toFixed(1)}<small>%</small></div><div class="l">S1 restored within 4 h</div><div class="t dim">target 95% · H24</div></div>
+   <div class="card kpi c3 fade" style="animation-delay:.1s">${spark(wk.map(w=>w.pr),'#a78bfa')}<div class="v" style="color:var(--violet)">${SUM.at_risk_30d}</div><div class="l">PR-001 resets due in 30 days</div><div class="t dim">fix campaign starts 09 Dec</div></div>
+   <div class="card kpi c3 fade" style="animation-delay:.15s"><div class="v">${(sp.value*100).toFixed(0)}<small>%</small></div><div class="l">warranty provision used (pro rata)</div>
+     <div class="bar" style="margin-top:14px;height:6px"><i style="width:${Math.min(100,sp.value*100)}%;background:linear-gradient(90deg,#34d399,#fbbf24)"></i></div><div class="t dim">2 product types fail above prediction</div></div>
+
+   <div class="card c12 fade" style="animation-delay:.2s"><h3>Network status<span class="sp"></span>
+     ${Object.keys(STL).map(s=>`<span class="chip" style="color:${STC[s]}"><i></i><span class="muted">${STL[s]}</span></span>`).join(' ')}</h3>
+     <div class="scroll"><div id="map" style="min-width:760px"></div></div></div>
+
+   <div class="card c7 fade" style="animation-delay:.25s"><h3>Incident queue<span class="sp"></span><span class="hint">ring = restoration time left</span></h3><div id="queue"></div></div>
+   <div class="card c5 fade" style="animation-delay:.3s"><h3>Activity</h3><div class="feed">${t.map(x=>`
+     <div class="fi" style="--sevc:${SEVC[x.severity]}"><div class="top"><span class="mono">${x.id}</span><span>${fmt(x.opened)}</span><span class="mono" style="color:var(--muted)">${esc(x.ci||x.site)}</span>${x.pr?'<span class="chip" style="color:var(--violet);padding:0 7px">PR-001</span>':''}</div>
+     <div class="s">${esc(x.symptom)}</div></div>`).join('')}</div></div>
+  </div>`;
+  drawMap(m);drawQueue(q);
 },
-async diag(){
+
+/* ---------------- INVESTIGATION ---------------- */
+async case(){
   const d=await api('/api/diagnostics');
-  const hist=d.timeline, x0=Math.floor(Date.UTC(2026,6,1)/864e5), x1=Math.floor(NOW/86400), W=1100,H=170;
-  const maxc=Math.max(...hist.map(h=>h[1]),1);
-  const bars=hist.map(([dd,c])=>{const x=20+(dd-x0)/(Math.max(x1-x0,1))*(W-40);const h=c/maxc*(H-34);return `<rect x="${x-2}" y="${H-18-h}" width="4" height="${h}" fill="var(--bad)"><title>${day(dd*86400)}: ${c}</title></rect>`}).join('');
-  $('#view').innerHTML=`
-  <section class="panel wide"><h2>Unknown behaviour: object controller watchdog resets (${d.n} events)</h2>
-   <ul class="find">${d.findings.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Resets per day">${bars}
-    <line x1="20" x2="${W-20}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>
-    <text x="20" y="${H-4}">${day(x0*86400)}</text><text x="${W-20}" y="${H-4}" text-anchor="end">${day(x1*86400)}</text>
-    <text x="20" y="12">resets per day since the 2.7.2 roll-out (July) — two waves, 49.7 days apart</text></svg>
-  </section>
-  <section class="panel"><h2>Next predicted resets (30 days)</h2><div class="scroll"><table>
-   <tr><th>Unit</th><th>Last power-up</th><th>Predicted reset</th><th class="num">Days</th></tr>
-   ${d.at_risk.map(r=>`<tr><td class="mono">${r.ci}</td><td class="small">${fmt(r.last_boot)}<br><span class="muted">${esc(r.boot_reason)}</span></td><td class="mono">${fmt(r.predicted)}</td><td class="num">${r.days_left.toFixed(1)}</td></tr>`).join('')}
-  </table></div></section>
-  <section class="panel"><h2>Repeat failures (same unit, &lt; 60 days)</h2><table>
-   <tr><th>Unit</th><th>Tickets</th><th class="num">Gap</th><th>Causes</th></tr>
-   ${d.repeat.map(r=>`<tr><td class="mono">${r.ci}</td><td class="mono">${r.first} → ${r.second}</td><td class="num">${r.gap_days.toFixed(0)} d</td><td class="small">${r.causes.join(' → ').replaceAll('_',' ')}</td></tr>`).join('')}
-   </table><p class="small muted">A repeat on the same position after a swap points to a site cause (bonding, supply, wiring) or a wrong first diagnosis: the next visit measures before replacing.</p></section>`;
+  $('#view').innerHTML=head('Case PR-001 · unknown behaviour','The 95-second blackouts',
+    `${d.n} times since August an object controller dropped every point it drives, then came back by itself. The tickets said <i>no fault found</i>.`)+`
+  <div class="story">
+    <div class="card fade"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <div class="seg" id="seg"><button data-k="date"><b>01</b>By date</button><button data-k="hour"><b>02</b>By hour</button><button data-k="up"><b>03</b>By uptime</button></div>
+      <span style="flex:1"></span><span class="dim" style="font-size:12px">each dot = one reset · rows = stations</span></div>
+      <svg id="sc" viewBox="0 0 900 430" width="100%" class="scatter"></svg></div>
+    <div class="card narr fade" id="narr"></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card c8 fade"><h3>Next predicted resets<span class="sp"></span><span class="hint">last power-up + 2³² ms</span></h3><div class="countdown">${d.at_risk.slice(0,12).map(r=>`
+      <div class="cd"><div class="mono dim">${r.ci}</div><div class="d" style="color:${r.days_left<16?'var(--amber)':'var(--violet)'}">${r.days_left.toFixed(1)}<span class="u"> days</span></div><div class="u">${fmt(r.predicted)}</div><div class="bar"><i style="width:${100-r.days_left/49.71*100}%;background:var(--violet)"></i></div></div>`).join('')}</div>
+      <p class="dim" style="font-size:12.5px;margin:12px 0 0">${d.at_risk.length} controllers in the next 30 days, all scheduled for firmware 2.7.3 before their date: <a href="#campaign" onclick="go('campaign');return false">see the campaign</a>.</p></div>
+    <div class="card c4 fade"><h3>Repeat failures</h3>${d.repeat.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><div><div class="mono">${r.ci}</div><div class="dim" style="font-size:12px">${r.causes.join(' → ').replaceAll('_',' ')}</div></div><div class="mono a">${r.gap_days.toFixed(0)} d</div></div>`).join('')}
+      <p class="dim" style="font-size:12.5px;margin:12px 0 0">Same position failing again after a swap: the cause is around the unit. Next visit measures before replacing.</p></div>
+  </div>`;
+  initScatter(d);
 },
+
+/* ---------------- GUIDES ---------------- */
 async guides(){
   const gs=await api('/api/guides');
-  $('#view').innerHTML=`<section class="panel"><h2>Troubleshooting guides</h2><table>${gs.map(g=>`<tr><td><a href="#" onclick="startGuide('${g.id}');return false">${esc(g.title)}</a></td><td class="mono">${g.applies_to}</td><td><span class="pill ${g.severity}">${g.severity}</span></td></tr>`).join('')}</table>
-  <p class="small muted">The desk walks the field technician through the tree on the phone. Each answer is a measurement or an observation, never a guess; the path is saved on the ticket.</p></section>
-  <section class="panel" id="walk"><h2>Guide</h2><p class="muted">Choose a guide, or press “Troubleshoot” on a ticket in the queue.</p></section>`;
+  $('#view').innerHTML=head('Guided troubleshooting','Talk the technician through it','Every answer is a measurement or an observation. The path is saved on the ticket, for the next shift and for the repair centre.')+`
+  <div class="grid"><div class="c4"><div class="gl fade">${gs.map(g=>`<div class="gcard" id="gc-${g.id}" onclick="startGuide('${g.id}')"><span class="sev ${g.severity}">${g.severity}</span> <span class="chip">${g.applies_to}</span><div class="tt">${esc(g.title)}</div></div>`).join('')}</div></div>
+  <div class="c8"><div class="card fade" id="walk"><div class="dim" style="padding:60px 20px;text-align:center">Pick a guide, or press <b class="c">Troubleshoot</b> on an incident in the control room.</div></div></div></div>`;
 },
+
+/* ---------------- CAMPAIGN ---------------- */
 async campaign(){
   const c=await api('/api/campaign');
-  $('#view').innerHTML=`
-  <div class="tiles">
-   <div class="tile"><div class="n">${c.scope}</div><div class="l">units ${c.from_sw.join(', ')} → ${c.target}</div></div>
-   <div class="tile"><div class="n">${c.nights.length}</div><div class="l">nights, ${day(c.first)} → ${day(c.last)}</div></div>
-   <div class="tile"><div class="n ${c.restart_needed.length?'warn':''}">${c.restart_needed.length}</div><div class="l">units needing a planned restart before their slot</div></div>
-   <div class="tile"><div class="n">${eur(c.cost_eur)}</div><div class="l">${Math.round(c.crew_hours)} crew-hours + travel</div></div>
-  </div>
-  <section class="panel wide"><h2>Night plan (possession windows)</h2><div class="scroll"><table>
-   <tr><th>Night of</th><th>Crew 1</th><th>Crew 2</th></tr>
-   ${c.nights.map(n=>`<tr><td class="mono">${day(n.night)}</td>${n.sites.map(s=>`<td class="small"><b>${s.site}</b> · ${s.units} unit${s.units==1?"":"s"} · ${s.possession} · ${s.used_h.toFixed(1)} of ${s.length_h.toFixed(1)} h</td>`).join('')}${n.sites.length<2?'<td></td>':''}</tr>`).join('')}
-  </table></div></section>
-  <section class="panel"><h2>Units to restart before their slot</h2>${c.restart_needed.length?`<table><tr><th>Unit</th><th>Predicted reset</th><th>Upgrade slot</th></tr>${c.restart_needed.map(s=>`<tr><td class="mono">${s.ci}</td><td class="mono bad">${fmt(s.predicted_reset)}</td><td class="mono">${fmt(s.slot)}</td></tr>`).join('')}</table><p class="small muted">A controlled restart in an earlier possession resets the counter and moves the next reset 49.7 days later.</p>`:'<p class="muted">none</p>'}
-   ${c.blocked.length?`<h2 style="margin-top:14px">Blocked</h2><ul class="find">${c.blocked.map(b=>`<li class="small">${b.ci}: ${esc(b.reason)}</li>`).join('')}</ul>`:''}</section>
-  <section class="panel"><h2>Procedure</h2>
-   <b class="small">Before</b><ul class="find small">${c.pre_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-   <b class="small">After each unit</b><ul class="find small">${c.post_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-   <b class="small">Roll back when</b><ul class="find small">${c.rollback.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+  const minMargin=Math.min(...c.slots.filter(s=>s.predicted_reset).map(s=>(s.predicted_reset-s.slot)/3600));
+  $('#view').innerHTML=head('Firmware 2.7.2 → 2.7.3','Fix campaign, night by night',`${c.scope} controllers in ${c.nights.length} night possessions, ordered by predicted reset. Every unit is upgraded before its counter wraps.`,
+    `<span class="chip" style="color:var(--cyan)"><i></i><span class="muted">upgrade night · units</span></span><span class="chip" style="color:var(--red)"><i></i><span class="muted">predicted reset</span></span>`)+`
+  <div class="grid">
+   <div class="card kpi c3 fade"><div class="v">${c.scope}</div><div class="l">controllers in scope</div><div class="t dim">${c.blocked.length} blocked by compatibility</div></div>
+   <div class="card kpi c3 fade"><div class="v">${c.nights.length}<small>nights</small></div><div class="l">${dshort(c.first+D)} → ${dshort(c.last+D)}</div><div class="t dim">2 crews · night possessions</div></div>
+   <div class="card kpi c3 fade"><div class="v g">${(minMargin/24).toFixed(1)}<small>days</small></div><div class="l">smallest margin before a reset</div><div class="t dim">rule: ≥ 2 days, else planned restart</div></div>
+   <div class="card kpi c3 fade"><div class="v">${ek(c.cost_eur)}</div><div class="l">${Math.round(c.crew_hours)} crew-hours + travel</div><div class="t dim">charged to warranty</div></div>
+   <div class="card c12 fade"><h3>Timeline<span class="sp"></span><span class="hint">hover a block or a diamond</span></h3><div class="scroll"><div id="gantt" style="min-width:820px"></div></div></div>
+   <div class="card c4 fade"><h3>Before the possession</h3><ul class="check">${c.pre_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="card c4 fade"><h3>After each unit</h3><ul class="check">${c.post_checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="card c4 fade"><h3>Roll back when</h3><ul class="check">${c.rollback.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+     <div style="margin-top:16px;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:12px 14px;font-size:13px" class="muted"><b style="color:var(--ink)">Why not 2.8.0?</b> 12 units are hardware rev A, and the metro interlockings run 4.2.3, below the 4.3.0 it needs.</div></div>
+  </div>`;
+  drawGantt(c);
 },
+
+/* ---------------- QCD ---------------- */
 async qcd(){
   const q=await api('/api/warranty');
-  const maxp=Math.max(...q.pareto.map(p=>p[1]),1);
-  $('#view').innerHTML=`
-  <section class="panel wide"><h2>QCD scorecard — ${day(q.window_start)} → ${day(q.now)}</h2><table>
-   <tr><th></th><th>KPI</th><th class="num">Value</th><th class="num">Target</th><th></th></tr>
-   ${q.kpis.map(k=>`<tr><td><b>${k.area}</b></td><td>${esc(k.kpi)}</td><td class="num">${k.unit=='%'?pct(k.value):k.unit=='EUR'?eur(k.value):k.unit=='days'?k.value.toFixed(1)+' d':k.unit=='ratio'?k.value.toFixed(2):k.value}</td>
-    <td class="num">${k.target==null?'—':k.unit=='%'?pct(k.target):k.target}</td><td>${k.target==null?'':k.ok?'<span class="ok">on target</span>':'<span class="bad">off target</span>'}</td></tr>`).join('')}
-  </table></section>
-  <section class="panel"><h2>Quality — field vs predicted failure rate (90 % CI)</h2><table>
-   <tr><th>Type</th><th class="num">Failures</th><th class="num">Expected</th><th class="num">Ratio</th><th class="num">CI</th><th></th></tr>
-   ${Object.entries(q.quality).map(([k,v])=>`<tr><td class="mono">${k}</td><td class="num">${v.n}</td><td class="num">${v.expected.toFixed(1)}</td><td class="num">${v.ratio.toFixed(2)}</td><td class="num">${v.lo.toFixed(2)}–${v.hi.toFixed(2)}</td><td class="${v.flag=='worse'?'bad':v.flag=='better'?'ok':'muted'}">${v.flag}</td></tr>`).join('')}
-  </table><p class="small muted">“Worse” only when the whole interval is above 1: with a handful of failures a ratio of 1.8 can still be chance.</p></section>
-  <section class="panel"><h2>Cost — warranty spend by contract</h2><table>
-   <tr><th>Contract</th><th class="num">Spend</th><th class="num">Provision (pro rata)</th><th class="num">Chargeable</th><th>Warranty ends</th></tr>
-   ${Object.entries(q.spend).map(([k,v])=>`<tr><td>${esc(v.name)}</td><td class="num">${eur(v.warranty_eur)}</td><td class="num">${eur(v.provision_eur)}</td><td class="num">${eur(v.chargeable_eur)}</td><td class="mono">${day(v.warranty_end)}</td></tr>`).join('')}
-  </table>
-  <h2 style="margin-top:14px">Pareto of warranty cost</h2>
-  ${q.pareto.slice(0,8).map(([k,v])=>`<div class="small" style="display:grid;grid-template-columns:200px 1fr 70px;gap:8px;align-items:center;margin:3px 0"><span>${esc(k)}</span><span style="height:8px;background:var(--accent);border-radius:4px;width:${v/maxp*100}%"></span><span class="num" style="text-align:right">${eur(v)}</span></div>`).join('')}
-  </section>
-  <section class="panel wide"><h2>Delivery — SLA by severity</h2><table>
-   <tr><th>Severity</th><th class="num">Tickets</th><th class="num">Response met</th><th class="num">Median response</th><th class="num">Restore met</th><th>Breaches</th></tr>
-   ${Object.entries(q.sla).map(([k,v])=>`<tr><td><span class="pill ${k}">${k}</span></td><td class="num">${v.n}</td><td class="num">${pct(v.response)}</td><td class="num">${v.response_median_min==null?'—':v.response_median_min.toFixed(0)+' min'}</td><td class="num">${pct(v.restore)}</td><td class="mono small">${v.breaches.join(' ')}</td></tr>`).join('')}
-  </table><p class="small muted">RMA turnaround median ${q.rma_tat_median?.toFixed(1)} days, ${q.rma_open} returns still at the repair centre.</p></section>`;
+  const k=q.kpis, area=a=>k.filter(x=>x.area==a);
+  const okc=a=>area(a).filter(x=>x.target!=null).every(x=>x.ok);
+  const col={Q:['Quality','Does it fail as promised?'],C:['Cost','Inside the provision?'],D:['Delivery','Service levels met?']};
+  const val=x=>x.unit=='%'?pct(x.value):x.unit=='EUR'?eur(x.value):x.unit=='days'?x.value.toFixed(1)+' d':x.unit=='ratio'?x.value.toFixed(2):x.value;
+  $('#view').innerHTML=head(`Warranty work package · ${dshort(q.window_start)} → ${dshort(q.now)}`,'Quality · Cost · Delivery','The warranty owner’s scorecard, computed from every ticket, RMA and repair finding.')+`
+  <div class="grid">${['Q','C','D'].map((a,i)=>`
+   <div class="card c4 fade" style="animation-delay:${i*.05}s"><div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+     <div style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:800 26px var(--mono);color:${okc(a)?'var(--green)':'var(--amber)'};background:${okc(a)?'rgba(52,211,153,.1)':'rgba(251,191,36,.1)'};border:1px solid ${okc(a)?'rgba(52,211,153,.3)':'rgba(251,191,36,.3)'}">${a}</div><div><div style="font-weight:700;font-size:16px">${col[a][0]}</div><div class="muted" style="font-size:13px">${col[a][1]}</div></div></div>
+     ${area(a).map(x=>`<div style="display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)"><div style="flex:1;font-size:13px;color:var(--muted)">${esc(x.kpi)}</div><div style="font:600 15px var(--mono);color:${x.target==null?'var(--ink)':x.ok?'var(--green)':'var(--amber)'}">${val(x)}</div></div>`).join('')}</div>`).join('')}
+   <div class="card c7 fade"><h3>Field vs predicted failure rate<span class="sp"></span><span class="hint">90% confidence interval · 1× = as catalogue</span></h3><div id="forest"></div>
+     <p class="dim" style="font-size:12.5px;margin:6px 0 0">A type is flagged only when the whole interval is above 1×. IXL at 1.8× from five failures is still compatible with chance; track circuits and power supplies are not.</p></div>
+   <div class="card c5 fade"><h3>Spend vs provision</h3>${Object.values(q.spend).map(s=>{const mx=Math.max(s.provision_eur,s.warranty_eur)*1.15;return `
+     <div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><b>${esc(s.name)}</b><span class="mono muted">${ek(s.warranty_eur)} / ${ek(s.provision_eur)}</span></div>
+     <div style="position:relative;height:10px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;margin-top:6px"><div style="position:absolute;inset:0 auto 0 0;width:${s.warranty_eur/mx*100}%;background:linear-gradient(90deg,#38bdf8,#a78bfa);border-radius:6px"></div><div style="position:absolute;top:-4px;bottom:-4px;left:${s.provision_eur/mx*100}%;width:2px;background:var(--ink)"></div></div>
+     <div class="dim" style="font-size:12px;margin-top:4px">${s.warranty_end<q.now?'warranty ended '+dshort(s.warranty_end)+' · '+eur(s.maintenance_eur)+' under maintenance fee':'warranty until '+dt(s.warranty_end).toISOString().slice(0,10)} · chargeable ${eur(s.chargeable_eur)}</div></div>`}).join('')}
+     <h3 style="margin-top:20px">Where the money goes</h3>${q.pareto.slice(0,7).map(([n,v],i)=>{const pr=n.includes('PR-001');return `<div style="display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px"><span style="color:${pr?'var(--violet)':'var(--muted)'}">${esc(n)}</span><span style="height:8px;border-radius:4px;background:${pr?'var(--violet)':'var(--cyan)'};opacity:${1-i*.09};width:${v/q.pareto[0][1]*100}%"></span><span class="mono" style="text-align:right">${ek(v)}</span></div>`}).join('')}</div>
+   <div class="card c12 fade"><h3>Service levels by severity<span class="sp"></span><span class="hint">white tick = 95% target</span></h3><div class="grid" style="gap:14px">${Object.entries(q.sla).map(([s,v])=>`
+     <div class="c3" style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="sev ${s}">${s}</span><span class="muted" style="font-size:12.5px">${v.n} tickets · median ${v.response_median_min==null?'—':v.response_median_min.toFixed(0)+' min'}</span></div>
+      ${[['Response',v.response],['Restoration',v.restore]].map(([l,x])=>`<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span class="muted">${l}</span><b class="mono ${x>=.95?'g':'a'}">${pct(x)}</b></div><div style="position:relative;height:6px;background:var(--line);border-radius:4px;margin-top:5px"><div style="height:100%;width:${(x||0)*100}%;border-radius:4px;background:${x>=.95?'var(--green)':'var(--amber)'}"></div><div style="position:absolute;left:95%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7"></div></div></div>`).join('')}</div>`).join('')}</div>
+     <p class="dim" style="font-size:12.5px;margin:14px 0 0">Half of the S1 restoration breaches are on stations more than 80 km from the base → move one track-circuit and one controller spare to Campodolce. RMA turnaround median ${q.rma_tat_median.toFixed(1)} days, ${q.rma_open} units at the repair centre.</p></div>
+  </div>`;
+  drawForest(q.quality);
 },
+
+/* ---------------- FLEET ---------------- */
 async fleet(){
-  const [f,p,o,o0]=await Promise.all([api('/api/fleet'),api('/api/plan'),api('/api/offer'),api('/api/offer?field=false')]);
-  $('#view').innerHTML=`
-  <section class="panel wide"><h2>Installed base — configuration</h2><div class="scroll"><table>
-   <tr><th>Site</th><th>Contract</th><th class="num">Units</th><th>Mix</th><th>IXL sw</th><th>OC firmware</th><th>OC hw</th></tr>
-   ${f.sites.map(s=>`<tr><td><b>${s.code}</b> ${esc(s.name)}</td><td class="mono">${s.contract}</td><td class="num">${s.units}</td><td class="small mono">${Object.entries(s.kinds).map(([k,v])=>k+'×'+v).join(' ')}</td><td class="mono">${s.ixl_sw}</td>
-    <td class="mono">${Object.entries(s.oc_sw).map(([k,v])=>`<span class="${k=='2.7.2'?'bad':''}">${k}×${v}</span>`).join(' ')}</td><td class="mono">${Object.entries(s.oc_hw).map(([k,v])=>k+'×'+v).join(' ')}</td></tr>`).join('')}
-  </table></div></section>
-  <section class="panel"><h2>Preventive plan — hours per year</h2><table>
-   <tr><th>Contract</th><th class="num">L1 field</th><th class="num">L2 specialist</th><th class="num">Desk (remote)</th></tr>
-   ${Object.entries(p.by_contract).map(([c,v])=>`<tr><td class="mono">${c}</td><td class="num">${(v.L1||0).toFixed(0)}</td><td class="num">${(v.L2||0).toFixed(0)}</td><td class="num">${(v.desk||0).toFixed(0)}</td></tr>`).join('')}
-  </table></section>
-  <section class="panel"><h2>Tender support — 12-site line, yearly service cost</h2><table>
-   <tr><th>Line</th><th class="num">Catalogue rates</th><th class="num">Field-observed rates</th></tr>
-   ${o.lines.map((l,i)=>`<tr><td class="small">${esc(l[0])}</td><td class="num">${eur(o0.lines[i][1])}</td><td class="num">${eur(l[1])}</td></tr>`).join('')}
-   <tr><td><b>Per year</b></td><td class="num"><b>${eur(o0.year_eur)}</b></td><td class="num"><b>${eur(o.year_eur)}</b></td></tr>
-  </table><p class="small muted">Pricing a tender with catalogue MTBF would under-cover the corrective share; the field-observed rates come from the QCD tab.</p></section>`;
+  const [m,p,o,o0,f]=await Promise.all([api('/api/map'),api('/api/plan'),api('/api/offer'),api('/api/offer?field=false'),api('/api/fleet')]);
+  const sites=Object.fromEntries(f.sites.map(s=>[s.code,s]));
+  const mx=Math.max(o.year_eur,o0.year_eur);
+  const maxH=Math.max(...Object.values(p.by_contract).map(v=>Object.values(v).reduce((a,b)=>a+b,0)));
+  $('#view').innerHTML=head('Installed base','Fleet, plan and the price of maintenance','Configuration per station, the preventive workload it generates, and what a new line would really cost to maintain.')+`
+  <div class="grid">${m.map(l=>`<div class="card c12 fade"><h3><span style="width:22px;height:4px;border-radius:2px;background:${LC[l.kind]};display:inline-block"></span><span style="color:var(--ink)">${esc(l.name)}</span><span class="sp"></span><span class="hint">${l.stations.length} stations · contract ${l.id}</span></h3>
+     <div class="grid" style="gap:10px">${l.stations.map(s=>{const x=sites[s.code];return `<div class="site c3"><div style="display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:50%;background:${STC[s.status]}"></span><span class="nm">${esc(s.name)}</span><span class="mono dim" style="margin-left:auto">${s.code}</span></div>
+       <div class="mix">${Object.entries(x.kinds).filter(e=>e[1]).map(([k,v])=>`<span>${k}×${v}</span>`).join('')}</div>
+       <div style="margin-top:10px;font-size:12px" class="muted">IXL <span class="mono">${x.ixl_sw}</span> · OC ${Object.keys(x.oc_sw).map(k=>`<span class="mono" style="color:${k=='2.7.2'?'var(--violet)':'inherit'}">${k}</span>`).join(', ')} · rev ${Object.keys(x.oc_hw).join('/')}</div></div>`}).join('')}</div></div>`).join('')}
+   <div class="card c5 fade"><h3>Preventive workload · hours / year</h3>${Object.entries(p.by_contract).map(([c,v])=>{const tot=Object.values(v).reduce((a,b)=>a+b,0);return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${c}</b><span class="mono muted">${tot.toFixed(0)} h</span></div>
+     <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;background:var(--bg2);width:${tot/maxH*100}%">${[['L1','var(--cyan)'],['L2','var(--violet)'],['desk','var(--green)']].map(([s,cl])=>`<div style="width:${(v[s]||0)/tot*100}%;background:${cl}" title="${s}: ${(v[s]||0).toFixed(0)} h"></div>`).join('')}</div></div>`}).join('')}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><span class="chip" style="color:var(--cyan)"><i></i><span class="muted">L1 field</span></span><span class="chip" style="color:var(--violet)"><i></i><span class="muted">L2 specialist</span></span><span class="chip" style="color:var(--green)"><i></i><span class="muted">desk, remote</span></span></div></div>
+   <div class="card c7 fade"><h3>Tender · 12-station line · cost per year<span class="sp"></span><span class="hint">catalogue vs field-observed failure rates</span></h3>
+     <div style="display:grid;grid-template-columns:130px 1fr;gap:12px 14px;align-items:center;font-size:13px">
+      ${[['Catalogue MTBF',o0,'#334155'],['Field-observed',o,'#38bdf8']].map(([l,x,c])=>`<span class="muted">${l}</span><div style="display:flex;align-items:center;gap:10px"><div style="height:28px;border-radius:7px;width:${x.year_eur/mx*80}%;display:flex;overflow:hidden">${x.lines.map((ln,i)=>`<div title="${esc(ln[0])}: ${eur(ln[1])}" style="width:${ln[1]/x.year_eur*100}%;background:${c};opacity:${1-i*.1};border-right:1px solid var(--bg)"></div>`).join('')}</div><b class="mono" style="font-size:14px">${ek(x.year_eur)}</b></div>`).join('')}</div>
+     <table style="margin-top:14px"><tr><th>Cost line</th><th class="n">Catalogue</th><th class="n">Field</th></tr>${o.lines.map((l,i)=>`<tr><td class="muted">${esc(l[0])}</td><td class="n mono">${eur(o0.lines[i][1])}</td><td class="n mono ${l[1]>o0.lines[i][1]*1.05?'a':''}">${eur(l[1])}</td></tr>`).join('')}</table>
+     <p class="dim" style="font-size:12.5px;margin:10px 0 0">Priced on the catalogue, the offer would miss ${Math.round((o.year_eur/o0.year_eur-1)*100)}% of the real cost, almost all of it corrective work on track circuits and power supplies.</p></div>
+  </div>`;
 }};
 
+/* ---------- network map ---------- */
+function drawMap(lines){
+  const W=1100,rowH=108,H=lines.length*rowH;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  lines.forEach((l,li)=>{
+    const y=li*rowH+60,n=l.stations.length,x0=200,x1=W-50,c=LC[l.kind];
+    s+=`<text x="0" y="${y-4}" fill="var(--ink)" font-size="14.5" font-weight="600">${esc(l.name)}</text><text x="0" y="${y+15}" fill="var(--dim)" font-size="11.5">${l.id} · ${l.kind} · ${n} stations</text>`;
+    s+=`<line x1="${x0-24}" x2="${x1+24}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity=".9"/>`;
+    l.stations.forEach((st,i)=>{
+      const x=n==1?(x0+x1)/2:x0+i*(x1-x0)/(n-1),sc=STC[st.status];
+      if(st.status!='ok')s+=`<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="${sc}" style="animation-duration:${st.status=='alarm'?1.2:st.status=='watch'?3.2:2}s"/>`;
+      s+=`<g class="st" data-l="${li}" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="var(--bg)" stroke="${c}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6.5" fill="${sc}"/>
+          <text x="${x}" y="${y-24}" text-anchor="middle" fill="${st.status=='alarm'?'var(--red)':'var(--muted)'}" font-size="12" font-weight="${st.status=='alarm'?700:500}">${esc(st.name)}</text>
+          <text x="${x}" y="${y+32}" text-anchor="middle" fill="var(--dim)" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace">${st.code}</text></g>`;
+    });
+  });
+  $('#map').innerHTML=s+'</svg>';
+  document.querySelectorAll('#map .st').forEach(g=>{const st=lines[g.dataset.l].stations[g.dataset.i];
+    g.onmousemove=e=>showTip(e,`<div class="t">${esc(st.name)} <span class="mono dim">${st.code}</span></div>
+      <div style="color:${STC[st.status]};font-weight:600;margin-bottom:6px">${STL[st.status]}</div>
+      <div class="muted">${st.units} field units · OC firmware ${st.oc_sw.join(', ')}</div><div class="muted">${st.tickets_90d} tickets in the last 90 days</div>
+      ${st.open.length?`<div class="muted">open: <span class="mono">${st.open.join(' ')}</span></div>`:''}${st.risk_days!=null?`<div style="color:var(--violet)">next PR-001 reset in ${st.risk_days.toFixed(1)} days</div>`:''}`);
+    g.onmouseleave=hideTip;});
+}
 const GUIDE_FOR={OC:'point-out-of-control',TC:'track-circuit-false-occupancy',PSU:'psu-alarm',NET:'network-ring-open'};
+function drawQueue(q){
+  const tot={S1:4,S2:24,S3:120,S4:240};
+  $('#queue').innerHTML=q.map(k=>{const f=k.restore_left_h==null?0:k.restore_left_h/tot[k.severity];const col=f<.4?'var(--red)':f<.7?'var(--amber)':'var(--green)';
+    return `<div class="tk" style="--sevc:${SEVC[k.severity]}">${ring(f,col,hleft(k.restore_left_h))}
+     <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sev ${k.severity}">${k.severity}</span><span class="mono dim">${k.id}</span><span class="mono">${esc(k.ci||k.site)}</span>${k.responded?'<span class="chip" style="color:var(--green);padding:1px 8px"><i></i>acknowledged</span>':''}</div>
+     <div class="sym">${esc(k.symptom)}</div><div class="meta">opened ${fmt(k.opened)} · restore within ${tot[k.severity]} h${k.notes.length?` · <span class="c">guide → ${esc(k.notes.at(-1).outcome)}</span>`:''}</div></div>
+     ${k.kind&&GUIDE_FOR[k.kind]?`<button class="btn ${k.severity=='S1'?'pri':''}" onclick="startGuide('${GUIDE_FOR[k.kind]}','${k.id}')">Troubleshoot →</button>`:''}</div>`}).join('')||'<div class="dim">Queue empty.</div>';
+}
+
+/* ---------- investigation scatter ---------- */
+let SC=null;
+const NARR={
+ date:['Random?','By date the resets look like bad luck: a cluster in late August, another in October, spread over ten stations on two different lines, underground and outdoor. Each ticket was closed as “self-recovered”.'],
+ hour:['Not the traffic, not the weather','Rush hour, midday, the middle of the night: the hour of day explains nothing. Network switchovers in the five minutes before? None in 79 events.'],
+ up:['Every reset at the same uptime','Measure each reset from the same unit’s previous power-up — upgrade night, maintenance power cycle, or the previous reset — and all 79 land on one line.'],
+};
+function initScatter(d){
+  const P=d.points, sites=[...new Set(P.map(p=>p.site))].sort();
+  const W=900,H=430,L=64,R=24,T=24,B=36,rowH=(H-T-B)/sites.length;
+  const t0=Date.UTC(2026,6,1)/1000,t1=NOW;
+  let s=`<g class="axis" id="ax"></g>`;
+  sites.forEach((st,i)=>{const y=T+rowH*(i+.5);s+=`<text x="${L-12}" y="${y+4}" text-anchor="end" fill="var(--dim)" font-size="11" font-family="Cascadia Mono,Consolas,monospace">${st}</text><line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 6"/>`});
+  s+=`<g id="anno" style="opacity:0;transition:opacity .6s"></g><g id="dots">`;
+  P.forEach((p,i)=>{s+=`<circle r="5.5" cx="0" cy="0" fill="var(--red)" fill-opacity=".85" stroke="var(--bg)" stroke-width="1.5" style="transition-delay:${(i%40)*14}ms;cursor:pointer"/>`});
+  $('#sc').innerHTML=s+'</g>';
+  const xs={date:p=>L+(p.t-t0)/(t1-t0)*(W-L-R),hour:p=>L+p.hour/24*(W-L-R),up:p=>L+p.uptime_days/60*(W-L-R)};
+  const jitter=P.map((p,i)=>((i*37)%11-5)*rowH/14);
+  const axes={
+   date:[...Array(6)].map((_,i)=>{const t=Date.UTC(2026,6+i,1)/1000;return[L+(t-t0)/(t1-t0)*(W-L-R),dt(t).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})]}),
+   hour:[0,3,6,9,12,15,18,21,24].map(h=>[L+h/24*(W-L-R),String(h).padStart(2,'0')+':00']),
+   up:[0,10,20,30,40,50,60].map(v=>[L+v/60*(W-L-R),v+' days'])};
+  const dots=[...$('#dots').children];
+  SC={set(k){
+    document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+    $('#ax').innerHTML=axes[k].map(([x,l])=>`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}"/><text x="${x}" y="${H-B+20}" text-anchor="middle">${l}</text>`).join('');
+    dots.forEach((c,i)=>{const p=P[i],y=T+rowH*(sites.indexOf(p.site)+.5)+(k=='up'?0:jitter[i]);c.style.transform=`translate(${xs[k](p)}px,${y}px)`;c.setAttribute('fill',k=='up'?'var(--violet)':'var(--red)')});
+    const xa=L+49.7103/60*(W-L-R);
+    $('#anno').innerHTML=`<rect x="${xa-15}" y="${T-10}" width="30" height="${H-B-T+20}" rx="15" fill="var(--violet)" opacity=".13"/><text x="${xa-24}" y="${T+6}" text-anchor="end" fill="var(--violet)" font-weight="700" font-size="14">2³² ms = 49.7103 days</text>`;
+    $('#anno').style.transitionDelay=k=='up'?'1.1s':'0s';$('#anno').style.opacity=k=='up'?1:0;
+    const [h,p]=NARR[k];
+    $('#narr').innerHTML=`<div class="fade"><div class="eyebrow" style="color:${k=='up'?'var(--violet)':'var(--red)'}">Step ${({date:1,hour:2,up:3})[k]} of 3</div><h4>${h}</h4><p>${p}</p>
+     ${k=='up'?`<div class="verdict"><div class="dim" style="font-size:12px">uptime at every reset</div><div class="big">49.710 d</div><div class="muted" style="font-size:13px;margin-top:4px">CV ${d.cv.toExponential(1)} · the period of a <b style="color:var(--ink)">32-bit millisecond counter</b>. Only firmware 2.7.2: none of the 57 controllers on other versions.</div></div>
+       <p style="margin-top:14px">Root cause confirmed with the software team: elapsed-time arithmetic not wrap-safe. Workaround: planned restarts at night. Fix: 2.7.3.</p>
+       <button class="btn pri" onclick="go('campaign')">See the fix campaign →</button>`
+     :`<ul class="facts">${(k=='date'?[d.findings[1],d.findings[2]]:[d.findings[2],d.findings[3]]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div style="margin-top:18px"><button class="btn pri" onclick="SC.set('${k=='date'?'hour':'up'}')">Next →</button></div>`}</div>`;
+  }};
+  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>SC.set(b.dataset.k));
+  dots.forEach((c,i)=>{c.style.transition='none';c.style.transform=`translate(${L}px,${T+rowH*(sites.indexOf(P[i].site)+.5)}px)`});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{dots.forEach(c=>c.style.transition='');SC.set(new URLSearchParams(location.search).get('step')||'date')}));
+  dots.forEach((c,i)=>{c.onmousemove=e=>showTip(e,`<div class="t mono">${P[i].ci}</div><div class="muted">${fmt(P[i].t)} UTC</div><div>uptime <b class="mono">${P[i].uptime_days.toFixed(4)} d</b></div><div class="dim">since: ${esc(P[i].boot_reason)}</div>`);c.onmouseleave=hideTip});
+}
+
+/* ---------- gantt ---------- */
+function drawGantt(c){
+  const sites=[...new Set(c.slots.map(s=>s.site))];
+  const t0=NOW-D,t1=Date.UTC(2027,0,3)/1000,W=1100,L=70,R=20,T=40,rowH=30,H=T+sites.length*rowH+12;
+  const x=t=>L+(t-t0)/(t1-t0)*(W-L-R);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for(let t=Math.ceil(t0/D)*D;t<t1;t+=D){const d=dt(t);const wk=d.getUTCDay()==1;s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T-6}" y2="${H-8}" stroke="var(--line)" stroke-opacity="${wk?1:.4}"/>`;if(wk)s+=`<text x="${x(t)+4}" y="${T-12}" fill="var(--dim)" font-size="11">${dshort(t)}</text>`}
+  s+=`<line x1="${x(NOW)}" x2="${x(NOW)}" y1="${T-26}" y2="${H-8}" stroke="var(--cyan)" stroke-width="1.5"/><text x="${x(NOW)+5}" y="${T-28}" fill="var(--cyan)" font-size="11" font-weight="600">today</text>`;
+  sites.forEach((site,i)=>{const y=T+i*rowH;const ss=c.slots.filter(z=>z.site==site);
+    s+=`<text x="${L-12}" y="${y+rowH/2+4}" text-anchor="end" fill="var(--muted)" font-size="12" font-family="Cascadia Mono,Consolas,monospace">${site}</text><line x1="${L}" x2="${W-R}" y1="${y+rowH}" y2="${y+rowH}" stroke="var(--line)" stroke-dasharray="2 5"/>`;
+    const nights={};ss.forEach(z=>{const k=Math.floor(z.slot/D);(nights[k]=nights[k]||[]).push(z)});
+    Object.entries(nights).forEach(([k,zs])=>{const a=k*D,w=x(a+D)-x(a);s+=`<rect class="gb" data-s="${site}" data-k="${k}" x="${x(a)+1.5}" y="${y+5}" width="${w-3}" height="${rowH-10}" rx="5" fill="var(--cyan)" style="cursor:pointer"/><text x="${x(a)+w/2}" y="${y+rowH/2+4}" text-anchor="middle" fill="#04121c" font-size="11" font-weight="700" pointer-events="none">${zs.length}</text>`});
+    ss.forEach(z=>{if(z.predicted_reset&&z.predicted_reset<t1){const px=x(z.predicted_reset),hh=(rowH-12)/2;s+=`<path class="pr" data-ci="${z.ci}" d="M${px},${y+6} l5,${hh} l-5,${hh} l-5,-${hh}z" fill="var(--red)" fill-opacity=".85" style="cursor:pointer"/>`}});
+  });
+  $('#gantt').innerHTML=s+'</svg>';
+  document.querySelectorAll('#gantt .gb').forEach(r=>{const zs=c.slots.filter(z=>z.site==r.dataset.s&&Math.floor(z.slot/D)==r.dataset.k);
+    r.onmousemove=e=>showTip(e,`<div class="t">${r.dataset.s} · night ${dshort(zs[0].slot)}</div>${zs.map(z=>`<div class="mono" style="font-size:12px">${z.ci} <span class="dim">${fmt(z.slot).slice(11)}</span> ${z.predicted_reset?`<span class="g">+${((z.predicted_reset-z.slot)/D).toFixed(1)} d</span>`:''}</div>`).join('')}<div class="dim" style="font-size:11.5px;margin-top:4px">margin before predicted reset</div>`);r.onmouseleave=hideTip});
+  document.querySelectorAll('#gantt .pr').forEach(r=>{const z=c.slots.find(q=>q.ci==r.dataset.ci);
+    r.onmousemove=e=>showTip(e,`<div class="t mono">${z.ci}</div><div class="r">predicted reset ${fmt(z.predicted_reset)}</div><div class="muted">upgraded ${fmt(z.slot)}</div>`);r.onmouseleave=hideTip});
+}
+
+/* ---------- forest plot ---------- */
+function drawForest(Q){
+  const ks=Object.keys(Q),W=640,L=56,R=110,T=10,rowH=40,H=T+ks.length*rowH+28,mx=5;
+  const x=v=>L+Math.min(v,mx)/mx*(W-L-R);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  s+=`<rect x="${x(1)}" y="${T}" width="${x(mx)-x(1)}" height="${H-T-24}" fill="var(--red)" opacity=".04"/>`;
+  [0,1,2,3,4,5].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-24}" stroke="var(--line)"/><text x="${x(v)}" y="${H-6}" text-anchor="middle" fill="var(--dim)" font-size="11">${v}×</text>`);
+  s+=`<line x1="${x(1)}" x2="${x(1)}" y1="${T}" y2="${H-24}" stroke="var(--ink)" stroke-opacity=".55" stroke-dasharray="4 4"/>`;
+  ks.forEach((k,i)=>{const q=Q[k],y=T+i*rowH+rowH/2,c=q.flag=='worse'?'var(--red)':'var(--cyan)';
+    s+=`<text x="${L-14}" y="${y+4}" text-anchor="end" fill="var(--ink)" font-size="13" font-family="Cascadia Mono,Consolas,monospace">${k}</text>
+     <line x1="${x(q.lo)}" x2="${x(q.hi)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+     <circle cx="${x(q.ratio)}" cy="${y}" r="7" fill="${c}" stroke="var(--panel)" stroke-width="2"/>
+     <text x="${W-R+14}" y="${y+4}" fill="${q.flag=='worse'?'var(--red)':'var(--muted)'}" font-size="12.5" font-weight="600" font-family="Cascadia Mono,Consolas,monospace">${q.ratio.toFixed(2)}× <tspan fill="var(--dim)" font-weight="400">${q.n} vs ${q.expected.toFixed(1)}</tspan></text>`});
+  $('#forest').innerHTML=s+'</svg>';
+}
+
+/* ---------- guide walker ---------- */
 let G=null;
 async function startGuide(id,ticket){
-  if(location.hash!='#guides'){location.hash='guides';tabs('guides');await VIEWS.guides()}
-  const g=await api('/api/guides/'+id);G={g,ticket,path:[],cur:g.start};drawGuide();
+  if(location.hash!='#guides'){history.replaceState(null,'','#guides');nav('guides');await VIEWS.guides()}
+  document.querySelectorAll('.gcard').forEach(c=>c.classList.toggle('on',c.id=='gc-'+id));
+  const g=await api('/api/guides/'+id);G={g,ticket,path:[],cur:g.start,layout:layoutTree(g)};drawGuide();
 }
+function layoutTree(g){const pos={};let leaf=0;
+  (function walk(id,d){if(pos[id])return;const n=g.nodes[id];pos[id]={d,y:null};
+    if(n.ask){walk(n.yes,d+1);walk(n.no,d+1);const ys=[pos[n.yes].y,pos[n.no].y];pos[id].y=(Math.min(...ys)+Math.max(...ys))/2}
+    else pos[id].y=leaf++;})(g.start,0);
+  return {pos,leaves:leaf,maxd:Math.max(...Object.values(pos).map(p=>p.d))};}
 function answer(a){const n=G.g.nodes[G.cur];G.path.push([G.cur,a]);G.cur=n[a];drawGuide()}
 function back(){if(!G.path.length)return;G.cur=G.path.pop()[0];drawGuide()}
-async function save(){const n=G.g.nodes[G.cur];
+async function saveG(){const n=G.g.nodes[G.cur];
   await fetch(`/api/tickets/${G.ticket}/notes`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guide:G.g.id,path:G.path,outcome:n.outcome,action:n.action})});
-  $('#saved').textContent='Saved on '+G.ticket;}
+  $('#saved').textContent='✓ saved on '+G.ticket;}
 function drawGuide(){
-  const g=G.g,n=g.nodes[G.cur];
-  const hist=G.path.map(([id,a])=>`<div class="step done"><div class="q">${esc(g.nodes[id].ask)}</div><div class="small">→ ${a}</div></div>`).join('');
-  const cur=n.ask?`<div class="step"><div class="q">${esc(n.ask)}</div>${n.how?`<div class="small muted">${esc(n.how)}</div>`:''}${n.tool?`<div class="small">Instrument: <b>${esc(n.tool)}</b></div>`:''}
-     <div style="margin-top:8px;display:flex;gap:8px"><button class="b primary" onclick="answer('yes')">Yes</button><button class="b" onclick="answer('no')">No</button><button class="b" onclick="back()">Back</button></div></div>`
-   :`<div class="step"><div class="q">Action — ${esc(n.outcome)}</div><div>${esc(n.action)}</div>
-     <div style="margin-top:8px;display:flex;gap:8px;align-items:center">${G.ticket?`<button class="b primary" onclick="save()">Save on ${G.ticket}</button>`:''}<button class="b" onclick="back()">Back</button><span id="saved" class="small ok"></span></div></div>`;
-  $('#walk').innerHTML=`<h2>${esc(g.title)}${G.ticket?' · '+G.ticket:''}</h2><div class="callout small"><b>Safety.</b> ${esc(g.safety)}</div>${hist}${cur}`;
+  const g=G.g,n=g.nodes[G.cur],{pos,leaves,maxd}=G.layout;
+  const W=640,H=Math.max(120,leaves*26+16),px=p=>22+p.d/(maxd||1)*(W-44),py=p=>12+p.y/(Math.max(leaves-1,1))*(H-24);
+  const onPath=new Set(G.path.map(p=>p[0]).concat(G.cur));const onEdge=new Set(G.path.map(([id,a])=>id+'>'+g.nodes[id][a]));
+  let t=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="tree">`;
+  Object.entries(g.nodes).forEach(([id,m])=>{if(m.ask&&pos[id])['yes','no'].forEach(b=>{const a=pos[id],c=pos[m[b]];t+=`<path class="ed ${onEdge.has(id+'>'+m[b])?'on':''}" d="M${px(a)},${py(a)} C${(px(a)+px(c))/2},${py(a)} ${(px(a)+px(c))/2},${py(c)} ${px(c)},${py(c)}"/>`})});
+  Object.entries(g.nodes).forEach(([id,m])=>{const p=pos[id];if(!p)return;const cls=['nd',m.action?(m.outcome=='escalate'?'act esc':'act'):'',onPath.has(id)?'on':'',id==G.cur?'cur':''].join(' ');
+    t+=m.action?`<rect class="${cls}" x="${px(p)-8}" y="${py(p)-8}" width="16" height="16" rx="4"/>`:`<circle class="${cls}" cx="${px(p)}" cy="${py(p)}" r="8"/>`});
+  t+='</svg>';
+  const trail=G.path.map(([id,a],i)=>`<span class="chip" style="color:${a=='yes'?'var(--green)':'var(--amber)'}" title="${esc(g.nodes[id].ask)}">Q${i+1} · ${a}</span>`).join('');
+  const body=n.ask?`<div class="step fade"><div class="eyebrow">Question ${G.path.length+1}${n.tool?` · <span style="color:var(--amber)">${esc(n.tool)}</span>`:''}</div><div class="q">${esc(n.ask)}</div>${n.how?`<div class="how">${esc(n.how)}</div>`:''}
+      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn pri" onclick="answer('yes')">Yes</button><button class="btn" onclick="answer('no')">No</button><span style="flex:1"></span>${G.path.length?'<button class="btn ghost" onclick="back()">← Back</button>':''}</div></div>`
+    :`<div class="step fade" style="border-color:${n.outcome=='escalate'?'rgba(255,77,94,.5)':'rgba(52,211,153,.5)'}"><div class="eyebrow" style="color:${n.outcome=='escalate'?'var(--red)':'var(--green)'}">Action · ${esc(n.outcome)}</div><div class="q" style="font-size:16px">${esc(n.action)}</div>
+      <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap">${G.ticket?`<button class="btn pri" onclick="saveG()">Save on ${G.ticket}</button>`:''}<button class="btn ghost" onclick="back()">← Back</button><span id="saved" class="g" style="font-weight:600;font-size:13px"></span></div></div>`;
+  $('#walk').innerHTML=`<h3><span style="color:var(--ink)">${esc(g.title)}</span>${G.ticket?`<span class="sp"></span><span class="mono c">${G.ticket}</span>`:''}</h3>
+    <div class="safety"><svg width="18" height="18" viewBox="0 0 24 24" style="flex:none"><path d="M12 3l10 18H2L12 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10v5m0 3v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${esc(g.safety)}</span></div>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg2)">${t}</div><div class="trail">${trail}</div>${body}`;
 }
-api('/api/summary').then(s=>{NOW=s.now;$('#now').textContent='simulated now: '+s.now_iso+' UTC';
-  const start=(location.hash||'#desk').slice(1);go(VIEWS[start]?start:'desk');});
+
+if(new URLSearchParams(location.search).has('still')){const st=document.createElement('style');st.textContent='*,*:before,*:after{animation:none!important;transition:none!important}.pulse{animation:none!important;opacity:.25}';document.head.appendChild(st)}
+window.onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend',`<pre style="position:fixed;bottom:0;left:0;color:red;z-index:99">${m} @${l}</pre>`)};
+api('/api/summary').then(s=>{SUM=s;NOW=s.now;$('#clock').textContent='SIM '+s.now_iso+' UTC';go((location.hash||'#room').slice(1))});
 </script>
 </body>
 </html>

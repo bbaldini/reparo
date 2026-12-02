@@ -64,9 +64,9 @@ redundant path is still controlling them.
 
 | Need | Module |
 |---|---|
-| Queue with live SLA clocks | `presidio/desk.py`, console tab *Desk* |
-| "Is this random or deterministic?" | `presidio/diagnose.py`, tab *Diagnostics* |
-| Guided troubleshooting | `guides/*.yaml`, `presidio/guide.py`, tab *Guides* |
-| Upgrade campaign | `presidio/upgrade.py`, tab *Upgrade campaign* |
-| Warranty and QCD KPIs | `presidio/warranty.py`, tab *Warranty QCD* |
-| Preventive plan, spares, tender costing | `presidio/maintplan.py`, tab *Fleet & plan* |
+| Queue with live SLA clocks | `reparo/desk.py`, console tab *Desk* |
+| "Is this random or deterministic?" | `reparo/diagnose.py`, tab *Diagnostics* |
+| Guided troubleshooting | `guides/*.yaml`, `reparo/guide.py`, tab *Guides* |
+| Upgrade campaign | `reparo/upgrade.py`, tab *Upgrade campaign* |
+| Warranty and QCD KPIs | `reparo/warranty.py`, tab *Warranty QCD* |
+| Preventive plan, spares, tender costing | `reparo/maintplan.py`, tab *Fleet & plan* |
