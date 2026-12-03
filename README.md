@@ -61,6 +61,16 @@ pip install -r requirements.txt
 python -m reparo.server          # console on http://127.0.0.1:8830
 ```
 
+Together with Protego: clone both side by side and start only the Protego
+demo, it starts Reparo too and shows its stations, tickets and predicted
+resets on the network map, with the digital twin on each.
+
+```bash
+git clone https://github.com/bbaldini/protego
+git clone https://github.com/bbaldini/reparo
+cd protego && python -m protego.demo
+```
+
 The simulation is seeded: every run shows the same history, "now" is
 30 November 2026 22:00 UTC.
 
